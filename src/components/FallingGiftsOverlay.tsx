@@ -1,9 +1,9 @@
 import React, { useMemo } from 'react';
 
-const GIFT_RED = '/assets/images/gift_cutout.png';
-const GIFT_BLUE = '/assets/images/gift_blue_cutout.png';
-const GIFT_GREEN = '/assets/images/gift_green_cutout.png';
-const STAR_IMG = '/assets/images/star_cutout.png';
+const GIFT_RED = './assets/images/gift_cutout.png';
+const GIFT_BLUE = './assets/images/gift_blue_cutout.png';
+const GIFT_GREEN = './assets/images/gift_green_cutout.png';
+const STAR_IMG = './assets/images/star_cutout.png';
 
 const POOL = [GIFT_RED, GIFT_BLUE, GIFT_GREEN, GIFT_RED, GIFT_BLUE, STAR_IMG];
 

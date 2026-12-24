@@ -1,22 +1,31 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { Award, CheckCircle2, ChevronDown, RotateCcw, Shuffle, Snowflake, Sparkles } from 'lucide-react';
 import { soundEngine } from '../audio';
-import { BUTTON_TEXT, CARD_PALETTES, HOUSES, LABEL_TEXT, SCARF_COLORS, VERBATIM_GREETINGS } from '../data';
+import {
+  BUTTON_TEXT,
+  CARD_PALETTES,
+  HOUSES,
+  LABEL_TEXT,
+  MEME_FRAMES,
+  MEME_STICKERS,
+  ROAD_MEMES,
+  SCARF_COLORS,
+} from '../data';
 import type { BearPose, HouseProgress, QuestState } from '../types';
 import { InteractiveSnowman } from './InteractiveSnowman';
 import { SlidingBearTrack } from './SlidingBearTrack';
 
 // Transparent cutout PNGs — ZERO white balls, ZERO rectangular seams!
-const BEAR_CUTOUT = '/assets/images/bear_sled_cutout.png';
-const HOUSE_LIT_CUTOUT = '/assets/images/house_lit_cutout.png';
-const HOUSE_DARK_CUTOUT = '/assets/images/house_dark_cutout.png';
-const GIFT_CUTOUT = '/assets/images/gift_cutout.png';
-const STAR_CUTOUT = '/assets/images/star_cutout.png';
-const PINE_TREE_CUTOUT = '/assets/images/pine_tree_cutout.png';
+const BEAR_CUTOUT = './assets/images/bear_sled_cutout.png';
+const HOUSE_LIT_CUTOUT = './assets/images/house_lit_cutout.png';
+const HOUSE_DARK_CUTOUT = './assets/images/house_dark_cutout.png';
+const GIFT_CUTOUT = './assets/images/gift_cutout.png';
+const STAR_CUTOUT = './assets/images/star_cutout.png';
+const PINE_TREE_CUTOUT = './assets/images/pine_tree_cutout.png';
 
 // Full-bleed atmospheric generated backgrounds
-const HERO_VILLAGE_IMG = '/src/assets/images/hero_winter_village_1798102611647.jpg';
-const VOUCHER_BG_IMG = '/src/assets/images/voucher_festive_bg_1798102615520.jpg';
+const HERO_VILLAGE_IMG = './src/assets/images/hero_winter_village_1798102611647.jpg';
+const VOUCHER_BG_IMG = './src/assets/images/voucher_festive_bg_1798102615520.jpg';
 
 interface VillageSceneProps {
   state: QuestState;
@@ -31,6 +40,7 @@ interface VillageSceneProps {
   onRestart: () => void;
   postcardGreeting: string | null;
   onPickScarf: (scarfId: string) => void;
+  onOpenMeme: (memeId: string) => void;
 }
 
 interface SnowBurst {
@@ -95,6 +105,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
   onRestart,
   postcardGreeting,
   onPickScarf,
+  onOpenMeme,
 }) => {
   const [nameInput, setNameInput] = useState(state.childName);
   const [r1, setR1] = useState(state.recipients[0] ?? '');
@@ -110,7 +121,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
     SCARF_COLORS.find((s) => s.id === state.scarfColor) ?? SCARF_COLORS[0];
 
   const allDone = state.houses.every((h) => h.status === 'done');
-  const maxUnlockedId = Math.min(state.currentHouse, 7);
+  const maxUnlockedId = Math.min(state.currentHouse, 6);
   const visibleHouses = useMemo(
     () => HOUSES.filter((h) => h.id <= maxUnlockedId),
     [maxUnlockedId]
@@ -121,7 +132,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
     ? 'linear-gradient(180deg, #D9ECFF 0%, #EAF4FF 16%, #CFE6FF 34%, #B5D5F6 50%, #7BA2D4 66%, #315488 80%, #12294A 93%, #0E1E36 100%)'
     : maxUnlockedId <= 2
       ? 'linear-gradient(180deg, #D9ECFF 0%, #EAF4FF 30%, #DCEEFF 62%, #CFE6FF 88%, #E6F2FF 100%)'
-      : maxUnlockedId <= 5
+      : maxUnlockedId <= 4
         ? 'linear-gradient(180deg, #D9ECFF 0%, #EAF4FF 22%, #CFE6FF 50%, #B4D3F5 78%, #DCEEFF 100%)'
         : 'linear-gradient(180deg, #D9ECFF 0%, #EAF4FF 18%, #CFE6FF 40%, #9CC0EC 70%, #527AB2 100%)';
 
@@ -227,7 +238,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
 
             <p className="mt-4 max-w-xl rounded-2xl bg-[#FFF9F2]/90 p-4 text-base font-medium leading-relaxed text-[#12294A] shadow-[0_12px_30px_rgba(18,41,74,0.12)] backdrop-blur-sm sm:text-lg">
               Наша миссия — развезти новогодние поздравления по{' '}
-              <strong>6 заснеженным домикам</strong>! Листай вниз и нажимай на домики: мишка
+              <strong>5 заснеженным домикам</strong>! Листай вниз и нажимай на домики: мишка
               привезёт подарок, а ты соберёшь открытку в Thunkable.
             </p>
 
@@ -512,7 +523,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
                       }`}
                     >
                       <div className="flex items-center justify-center gap-2 font-display text-lg font-black leading-tight sm:text-xl">
-                        {house.id >= 2 && house.id <= 6 && house.portraitUrl && (
+                        {house.id >= 2 && house.id <= 5 && house.portraitUrl && (
                           <img
                             src={house.portraitUrl}
                             alt={house.resident}
@@ -614,6 +625,76 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
                         : 'Сначала предыдущий'}
                   </span>
                 </button>
+
+                {/* Unlocked festive cat meme postcard resting along the snowy trail! */}
+                {(() => {
+                  const roadMeme = ROAD_MEMES.find((m) => m.houseId === house.id);
+                  if (!roadMeme || prog.status !== 'done') return null;
+                  const mStyle = state.memeStyles?.[roadMeme.id];
+                  const mFrame =
+                    MEME_FRAMES.find((f) => f.id === mStyle?.frameId) ??
+                    MEME_FRAMES[roadMeme.number % MEME_FRAMES.length];
+                  const mSticker =
+                    MEME_STICKERS.find((s) => s.id === mStyle?.stickerId) ??
+                    MEME_STICKERS[roadMeme.number % MEME_STICKERS.length];
+                  const isNew = !(state.viewedMemes ?? []).includes(roadMeme.id);
+
+                  return (
+                    <button
+                      type="button"
+                      onClick={() => onOpenMeme(roadMeme.id)}
+                      aria-label={`Открыть открытку-мем: ${roadMeme.title}`}
+                      className={`group/meme relative z-20 mt-8 flex w-full max-w-[300px] items-center gap-3.5 rounded-[24px] p-3 text-left shadow-[0_16px_34px_rgba(18,41,74,0.22)] transition-transform hover:-translate-y-1 hover:rotate-0 cursor-pointer lg:mt-0 lg:w-[270px] ${
+                        isLeft
+                          ? 'lg:ml-auto lg:mr-[4%] lg:rotate-2'
+                          : 'lg:ml-[4%] lg:mr-auto lg:-rotate-2'
+                      }`}
+                      style={{
+                        background: mFrame.outerBg,
+                        border: `4px solid ${mFrame.borderColor}`,
+                      }}
+                    >
+                      <span
+                        className="absolute -right-2.5 -top-3 flex h-9 w-9 items-center justify-center rounded-full text-lg shadow-md"
+                        style={{
+                          backgroundColor: mFrame.accentBg,
+                          color: mFrame.accentText,
+                        }}
+                        aria-hidden="true"
+                      >
+                        {mSticker.emoji}
+                      </span>
+
+                      <img
+                        src={roadMeme.imageUrl}
+                        alt={roadMeme.title}
+                        referrerPolicy="no-referrer"
+                        className="h-20 w-16 shrink-0 rounded-xl border-2 border-white object-cover shadow transition-transform duration-200 group-hover/meme:scale-105"
+                      />
+
+                      <div className="min-w-0 flex-1">
+                        <div
+                          className="text-[11px] font-black opacity-85"
+                          style={{ color: mFrame.textColor }}
+                        >
+                          {isNew ? '✨ Новая открытка-мем!' : `Открытка-мем #${roadMeme.number}`}
+                        </div>
+                        <div
+                          className="mt-0.5 truncate font-display text-base font-black leading-tight"
+                          style={{ color: mFrame.textColor }}
+                        >
+                          {roadMeme.title}
+                        </div>
+                        <div
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-extrabold underline decoration-2 underline-offset-2"
+                          style={{ color: mFrame.textColor }}
+                        >
+                          <span>Открыть и украсить</span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })()}
               </div>
             );
           })}
@@ -659,7 +740,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
               aria-hidden="true"
               style={{
                 background:
-                  maxUnlockedId <= 5
+                  maxUnlockedId <= 4
                     ? 'linear-gradient(180deg, rgba(220,238,255,0) 0%, rgba(220,238,255,0.72) 65%, rgba(220,238,255,0.96) 100%)'
                     : 'linear-gradient(180deg, rgba(82,122,178,0) 0%, rgba(82,122,178,0.6) 65%, rgba(82,122,178,0.92) 100%)',
               }}
@@ -710,7 +791,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
             <p className="mx-auto mt-2 max-w-xl text-sm font-medium text-[#EAF4FF] sm:text-base">
               {allDone
                 ? 'Покажи этот экран учителю, чтобы получить 10 киберонов!'
-                : `Готово домиков: ${state.houses.filter((h) => h.status === 'done').length} из 7`}
+                : `Готово остановок: ${state.houses.filter((h) => h.status === 'done').length} из 6`}
             </p>
           </div>
 

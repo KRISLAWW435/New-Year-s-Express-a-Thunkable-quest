@@ -133,6 +133,7 @@ export interface HouseDefinition {
     copyValue?: string;
     infoNote?: string;
     showGreetingBuilder?: boolean;
+    showButtonBackgrounds?: boolean;
   }[];
   showGreetingBuilder?: boolean;
   greetingTemplates?: string[];
@@ -178,12 +179,28 @@ export interface QuestSettings {
   volume?: number; // 0..1, defaults to 0.4 (40%)
 }
 
+export interface MemeCardDef {
+  id: string;
+  houseId: number;
+  number: number;
+  title: string;
+  subtitle: string;
+  imageUrl: string;
+  filename: string;
+}
+
+export interface MemeStyleConfig {
+  frameId: string;
+  stickerId: string;
+  note: string;
+}
+
 export interface QuestState {
   version: 1;
   introDone: boolean;
   childName: string;
   recipients: string[];
-  currentHouse: number; // 1..7, or 8 when all done
+  currentHouse: number; // 1..6, or 7 when all done
   houses: HouseProgress[];
   cyberons: number;
   stars: number;
@@ -194,4 +211,6 @@ export interface QuestState {
   loadedGreetings: string[];
   postcardTaps: number;
   paletteBonusClaimed?: boolean;
+  viewedMemes?: string[];
+  memeStyles?: Record<string, MemeStyleConfig>;
 }

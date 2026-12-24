@@ -33,7 +33,7 @@ export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({ onCl
         <div className="mb-5 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
-              src="/assets/images/gift_green_cutout.png"
+              src="./assets/images/gift_green_cutout.png"
               alt=""
               className="h-14 w-14 shrink-0 object-contain drop-shadow-md sm:h-16 sm:w-16"
             />

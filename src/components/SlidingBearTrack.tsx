@@ -2,8 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Snowflake, Sparkles } from 'lucide-react';
 import type { BearPose } from '../types';
 
-const BEAR_CUTOUT = '/assets/images/bear_sled_cutout.png';
-const GIFT_CUTOUT = '/assets/images/gift_cutout.png';
+const BEAR_CUTOUT = './assets/images/bear_sled_cutout.png';
+const GIFT_CUTOUT = './assets/images/gift_cutout.png';
 
 interface SlidingBearTrackProps {
   activeHouseId: number;

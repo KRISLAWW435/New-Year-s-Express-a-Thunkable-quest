@@ -3,10 +3,10 @@ import { Music, Volume2, VolumeX, RotateCcw } from 'lucide-react';
 import { HOUSES } from '../data';
 import type { HouseProgress, QuestState } from '../types';
 
-const HOUSE_LIT_ICON = '/assets/images/house_lit_cutout.png';
-const HOUSE_DARK_ICON = '/assets/images/house_dark_cutout.png';
-const STAR_ICON = '/assets/images/star_cutout.png';
-const GIFT_ICON = '/assets/images/gift_cutout.png';
+const HOUSE_LIT_ICON = './assets/images/house_lit_cutout.png';
+const HOUSE_DARK_ICON = './assets/images/house_dark_cutout.png';
+const STAR_ICON = './assets/images/star_cutout.png';
+const GIFT_ICON = './assets/images/gift_cutout.png';
 
 /**
  * Single cohesive vector pine-spruce garland spanning seamlessly across the header rim
@@ -274,7 +274,7 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Left & Center: Gift (Start) + 6 UNIQUE PNG Cottages route (zero logo clutter!) */}
         <nav
-          aria-label="Маршрут: Старт и 6 домиков"
+          aria-label="Маршрут: Старт и 5 домиков"
           className="relative z-10 flex items-center gap-1 overflow-x-auto py-2 sm:gap-1.5 sm:overflow-visible"
         >
           {state.houses.map((h: HouseProgress, idx: number) => {

@@ -1,6 +1,6 @@
 // Procedural Web Audio API sound effects + looping festive background melody
 
-const BGM_URL = '/assets/aistudio/wham-last-christmas_b7ecd1ee.mp3';
+const BGM_URL = './assets/aistudio/wham-last-christmas_b7ecd1ee.mp3';
 
 class SoundEngine {
   private ctx: AudioContext | null = null;

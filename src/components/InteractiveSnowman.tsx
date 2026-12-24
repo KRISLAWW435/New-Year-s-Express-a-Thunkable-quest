@@ -3,9 +3,9 @@ import { Snowflake } from 'lucide-react';
 import { soundEngine } from '../audio';
 
 const SNOWMAN_SPRITES: Record<1 | 2 | 3, string> = {
-  1: '/assets/images/snowman_cutout.png',
-  2: '/assets/images/snowman_2_cutout.png',
-  3: '/assets/images/snowman_3_cutout.png',
+  1: './assets/images/snowman_cutout.png',
+  2: './assets/images/snowman_2_cutout.png',
+  3: './assets/images/snowman_3_cutout.png',
 };
 
 const GREETINGS = [

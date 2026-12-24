@@ -10,13 +10,14 @@ import {
   Star,
 } from 'lucide-react';
 import { soundEngine } from '../audio';
-import { CARD_PALETTES, VERBATIM_GREETINGS } from '../data';
+import { BUTTON_BACKGROUNDS, CARD_PALETTES, GRANDMA_GREETINGS, VERBATIM_GREETINGS } from '../data';
 
-const GIFT_RED = '/assets/images/gift_cutout.png';
-const GIFT_BLUE = '/assets/images/gift_blue_cutout.png';
-const GIFT_GREEN = '/assets/images/gift_green_cutout.png';
-const STAR_IMG = '/assets/images/star_cutout.png';
-const PINE_IMG = '/assets/images/pine_tree_cutout.png';
+const GIFT_RED = './assets/images/gift_cutout.png';
+const GIFT_BLUE = './assets/images/gift_blue_cutout.png';
+const GIFT_GREEN = './assets/images/gift_green_cutout.png';
+const STAR_IMG = './assets/images/star_cutout.png';
+const PINE_IMG = './assets/images/pine_tree_cutout.png';
+const GRANDMA_PORTRAIT = './src/assets/images/portrait_grandma_kids_1798107028821.jpg';
 
 /* ───────────────────────── HOUSE 3: Соня — Puzzle Blocks Game ───────────────────────── */
 
@@ -291,7 +292,7 @@ export const SurpriseSackGame: React.FC<SurpriseSackGameProps> = ({ onComplete }
   );
 };
 
-/* ───────────────────────── HOUSE 5: Близнецы — Fill the Wish List Game ───────────────────────── */
+/* ───────────────────────── HOUSE 4: Бабушка и внуки — Grandma Family Wish List Game ───────────────────────── */
 
 interface WishListGameProps {
   loadedGreetings: string[];
@@ -308,7 +309,7 @@ export const WishListGame: React.FC<WishListGameProps> = ({
   const [customItems, setCustomItems] = useState<string[]>([]);
 
   const allItems = useMemo(
-    () => [...customItems, ...VERBATIM_GREETINGS],
+    () => [...customItems, ...GRANDMA_GREETINGS],
     [customItems]
   );
 
@@ -316,7 +317,7 @@ export const WishListGame: React.FC<WishListGameProps> = ({
     const trimmed = customWish.trim();
     if (!trimmed) return;
     soundEngine.playPop();
-    if (!customItems.includes(trimmed) && !VERBATIM_GREETINGS.includes(trimmed)) {
+    if (!customItems.includes(trimmed) && !GRANDMA_GREETINGS.includes(trimmed)) {
       setCustomItems((prev) => [trimmed, ...prev]);
     }
     if (!loadedGreetings.includes(trimmed)) {
@@ -330,42 +331,58 @@ export const WishListGame: React.FC<WishListGameProps> = ({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Visual blue "list" container */}
-      <div className="rounded-3xl bg-[#2F80ED] p-4 text-white shadow-lg sm:p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-display text-xl font-black">
-            <span className="rounded-xl bg-white/20 px-3 py-0.5 font-mono">+ list</span>
-            <span>Твой мешок пожеланий: {count}/3</span>
+      {/* Cozy Grandma family header + blue Thunkable list box */}
+      <div className="rounded-3xl bg-gradient-to-r from-[#2466C4] via-[#2F80ED] to-[#3B82F6] p-4 text-white shadow-lg sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <img
+              src={GRANDMA_PORTRAIT}
+              alt="Бабушка и внуки"
+              className="h-14 w-14 shrink-0 rounded-2xl border-2 border-[#F5B324] object-cover shadow-md"
+            />
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-2.5 py-0.5 font-mono text-xs font-black">
+                + list для семьи бабушки
+              </div>
+              <div className="mt-0.5 font-display text-lg font-black sm:text-xl">
+                Положи поздравления для бабушки и внуков: {count}/3
+              </div>
+            </div>
           </div>
           {ready && (
             <button
               type="button"
               onClick={onComplete}
-              className="inline-flex min-h-[48px] items-center gap-2 rounded-2xl bg-[#F5B324] px-6 font-display text-base font-black text-[#12294A] shadow-[0_4px_0_#B57D0C] transition-transform hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex min-h-[50px] items-center gap-2 rounded-2xl bg-[#F5B324] px-6 font-display text-base font-black text-[#12294A] shadow-[0_4px_0_#B57D0C] transition-transform hover:-translate-y-0.5 cursor-pointer"
             >
-              <span>Отлично! Подарить Близнецам!</span>
+              <Gift className="h-5 w-5 text-[#E23B3B]" />
+              <span>Подарить бабушке!</span>
               <ArrowRight className="h-5 w-5" />
             </button>
           )}
         </div>
 
-        <div className="grid gap-2 sm:grid-cols-3">
-          {[0, 1, 2].map((slot) => {
-            const val = loadedGreetings[slot];
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {[
+            { idx: 0, who: 'Для бабушки' },
+            { idx: 1, who: 'Для внуков' },
+            { idx: 2, who: 'Для всей семьи' },
+          ].map(({ idx, who }) => {
+            const val = loadedGreetings[idx];
             return (
               <div
-                key={slot}
-                className={`flex min-h-[54px] items-center gap-2 rounded-2xl px-3.5 py-2 text-sm font-bold ${
+                key={idx}
+                className={`flex min-h-[62px] flex-col justify-center rounded-2xl px-3.5 py-2 text-sm font-bold ${
                   val
                     ? 'bg-white text-[#12294A] shadow-sm'
-                    : 'border-2 border-dashed border-white/50 bg-white/10 text-white/85'
+                    : 'border-2 border-dashed border-white/50 bg-white/10 text-white/90'
                 }`}
               >
-                <span className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#2F80ED] text-xs font-black text-white">
-                  {slot + 1}
+                <span className="text-[11px] font-black uppercase tracking-wide opacity-75">
+                  {idx + 1}. {who}
                 </span>
                 <span className="line-clamp-2 leading-tight">
-                  {val ?? 'Выбери пожелание ниже'}
+                  {val ?? 'Выбери тёплое пожелание ниже'}
                 </span>
               </div>
             );
@@ -382,7 +399,7 @@ export const WishListGame: React.FC<WishListGameProps> = ({
           onKeyDown={(e) => {
             if (e.key === 'Enter') handleAddCustom();
           }}
-          placeholder="Или напиши своё пожелание и добавь в список..."
+          placeholder="Напиши своё поздравление для бабушки и внуков..."
           className="min-h-[48px] flex-1 rounded-2xl border-2 border-[#9CC8F5] bg-white px-4 text-sm font-bold text-[#12294A] placeholder:text-[#6B86A8] focus:border-[#2F80ED] focus:outline-none sm:text-base"
         />
         <button
@@ -392,7 +409,7 @@ export const WishListGame: React.FC<WishListGameProps> = ({
           className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl bg-[#F5B324] px-5 font-display text-sm font-black text-[#12294A] shadow-[0_4px_0_#B57D0C] disabled:opacity-45 cursor-pointer"
         >
           <Plus className="h-4 w-4" />
-          <span>Добавить своё</span>
+          <span>Добавить в список</span>
         </button>
       </div>
 
@@ -427,7 +444,7 @@ export const WishListGame: React.FC<WishListGameProps> = ({
   );
 };
 
-/* ───────────────────────── HOUSE 6: Аня — Decorate the Card Studio ───────────────────────── */
+/* ───────────────────────── HOUSE 5: Аня — Decorate the Card & Button Studio ───────────────────────── */
 
 const STICKER_OPTIONS = [
   { id: 'tree', label: 'Ёлочка', url: PINE_IMG },
@@ -448,16 +465,19 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
   onComplete,
 }) => {
   const [stickerId, setStickerId] = useState('tree');
+  const [buttonBgId, setButtonBgId] = useState<string>('fill');
   const activePalette =
     CARD_PALETTES.find((p) => p.id === paletteId) ?? CARD_PALETTES[0];
   const activeSticker =
     STICKER_OPTIONS.find((s) => s.id === stickerId) ?? STICKER_OPTIONS[0];
+  const activeBtnBg =
+    BUTTON_BACKGROUNDS.find((b) => b.id === buttonBgId) ?? null;
 
   return (
     <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-center lg:justify-center">
       {/* Live Card Preview */}
       <div
-        className="relative flex w-full max-w-[300px] min-h-[300px] flex-col items-center justify-between rounded-[32px] border-[5px] p-6 text-center shadow-2xl transition-all"
+        className="relative flex w-full max-w-[300px] min-h-[320px] flex-col items-center justify-between rounded-[32px] border-[5px] p-6 text-center shadow-2xl transition-all"
         style={{
           background: activePalette.bgGradient,
           borderColor: activePalette.border,
@@ -475,36 +495,43 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
           Пусть Новый год принесёт больше радости!
         </p>
         <span
-          className="inline-flex min-h-[46px] w-full items-center justify-center rounded-2xl px-4 font-display text-base font-black shadow-md"
-          style={{
-            backgroundColor: activePalette.buttonBg,
-            color: activePalette.buttonText,
-          }}
+          className="inline-flex min-h-[50px] w-full items-center justify-center rounded-2xl bg-cover bg-center px-4 font-display text-base font-black shadow-md"
+          style={
+            activeBtnBg
+              ? {
+                  backgroundImage: `linear-gradient(rgba(14,30,54,0.28), rgba(14,30,54,0.28)), url(${activeBtnBg.url})`,
+                  color: activeBtnBg.textColor,
+                }
+              : {
+                  backgroundColor: activePalette.buttonBg,
+                  color: activePalette.buttonText,
+                }
+          }
         >
           Получить поздравление
         </span>
       </div>
 
       {/* Fun Pickers */}
-      <div className="flex w-full max-w-lg flex-col gap-5">
+      <div className="flex w-full max-w-lg flex-col gap-4">
         <div>
-          <div className="mb-2 font-display text-lg font-black text-[#12294A]">
-            1. Выбери краски зимы:
+          <div className="mb-2 font-display text-base font-black text-[#12294A] sm:text-lg">
+            1. Выбери краски открытки (Fill):
           </div>
-          <div className="grid gap-2.5 sm:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-3">
             {CARD_PALETTES.map((pal) => (
               <button
                 key={pal.id}
                 type="button"
                 onClick={() => onSelectPalette(pal.id)}
-                className={`flex min-h-[54px] items-center gap-2.5 rounded-2xl border-2 px-3.5 text-sm font-black transition-all cursor-pointer ${
+                className={`flex min-h-[50px] items-center gap-2.5 rounded-2xl border-2 px-3 text-sm font-black transition-all cursor-pointer ${
                   paletteId === pal.id
                     ? 'border-[#2F80ED] bg-[#EAF4FF] ring-3 ring-[#F5B324] scale-[1.02]'
                     : 'border-[#CFE6FF] bg-white hover:bg-[#F2F8FF]'
                 }`}
               >
                 <span
-                  className="h-6 w-6 shrink-0 rounded-full shadow-inner"
+                  className="h-5 w-5 shrink-0 rounded-full shadow-inner"
                   style={{ backgroundColor: pal.buttonBg }}
                 />
                 <span className="text-left leading-tight">{pal.name}</span>
@@ -514,10 +541,58 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
         </div>
 
         <div>
-          <div className="mb-2 font-display text-lg font-black text-[#12294A]">
-            2. Выбери новогоднюю наклейку:
+          <div className="mb-2 font-display text-base font-black text-[#12294A] sm:text-lg">
+            2. Фон для кнопки — цвет (Fill) или картинка (Image):
           </div>
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPop();
+                setButtonBgId('fill');
+              }}
+              className={`flex min-h-[54px] flex-col items-center justify-center rounded-2xl border-2 p-2 text-xs font-black transition-all cursor-pointer ${
+                buttonBgId === 'fill'
+                  ? 'border-[#2F80ED] bg-[#EAF4FF] ring-3 ring-[#F5B324]'
+                  : 'border-[#CFE6FF] bg-white hover:bg-[#F2F8FF]'
+              }`}
+            >
+              <span
+                className="mb-1 h-6 w-12 rounded-lg shadow-sm"
+                style={{ backgroundColor: activePalette.buttonBg }}
+              />
+              <span>Цвет Fill</span>
+            </button>
+            {BUTTON_BACKGROUNDS.map((bg) => (
+              <button
+                key={bg.id}
+                type="button"
+                onClick={() => {
+                  soundEngine.playPop();
+                  setButtonBgId(bg.id);
+                }}
+                className={`flex min-h-[54px] flex-col items-center justify-center rounded-2xl border-2 p-1.5 text-xs font-black transition-all cursor-pointer ${
+                  buttonBgId === bg.id
+                    ? 'border-[#2F80ED] bg-[#EAF4FF] ring-3 ring-[#F5B324]'
+                    : 'border-[#CFE6FF] bg-white hover:bg-[#F2F8FF]'
+                }`}
+              >
+                <img
+                  src={bg.url}
+                  alt={bg.title}
+                  className="mb-1 h-6 w-12 rounded-lg object-cover shadow-sm"
+                />
+                <span className="line-clamp-1">{bg.title}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-2 font-display text-base font-black text-[#12294A] sm:text-lg">
+            3. Новогодняя наклейка:
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {STICKER_OPTIONS.map((st) => (
               <button
                 key={st.id}
@@ -526,13 +601,13 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
                   soundEngine.playPop();
                   setStickerId(st.id);
                 }}
-                className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2.5 text-xs font-black transition-all cursor-pointer ${
+                className={`flex flex-col items-center gap-1 rounded-2xl border-2 p-2 text-xs font-black transition-all cursor-pointer ${
                   stickerId === st.id
                     ? 'border-[#2F80ED] bg-[#EAF4FF] ring-3 ring-[#F5B324] scale-105'
                     : 'border-[#CFE6FF] bg-white hover:bg-[#F2F8FF]'
                 }`}
               >
-                <img src={st.url} alt={st.label} className="h-11 w-11 object-contain" />
+                <img src={st.url} alt={st.label} className="h-10 w-10 object-contain" />
                 <span>{st.label}</span>
               </button>
             ))}
@@ -542,7 +617,7 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
         <button
           type="button"
           onClick={onComplete}
-          className="inline-flex min-h-[60px] items-center justify-center gap-2 rounded-2xl bg-[#34A853] px-8 font-display text-xl font-black text-white shadow-[0_6px_0_#1E7535] transition-transform hover:-translate-y-0.5 cursor-pointer"
+          className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-2xl bg-[#34A853] px-8 font-display text-xl font-black text-white shadow-[0_6px_0_#1E7535] transition-transform hover:-translate-y-0.5 cursor-pointer"
         >
           <Sparkles className="h-6 w-6" />
           <span>Красота! Подарить Ане!</span>
@@ -553,7 +628,7 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
   );
 };
 
-/* ───────────────────────── HOUSE 7: Твой дом — Final Phone Test Game ───────────────────────── */
+/* ───────────────────────── HOUSE 6: Твой дом — Final Card Preview Test Game ───────────────────────── */
 
 interface PhoneTestGameProps {
   paletteId: string;
@@ -581,7 +656,7 @@ export const PhoneTestGame: React.FC<PhoneTestGameProps> = ({
 
   return (
     <div className="flex flex-col items-center justify-center gap-6 lg:flex-row">
-      {/* Cute Smartphone Preview */}
+      {/* Cute Card Preview */}
       <div className="relative flex w-full max-w-[300px] flex-col items-center rounded-[40px] border-[8px] border-[#12294A] bg-[#12294A] p-3 shadow-2xl">
         <div className="mb-2 h-1.5 w-16 rounded-full bg-white/25" />
         <div
@@ -590,7 +665,7 @@ export const PhoneTestGame: React.FC<PhoneTestGameProps> = ({
         >
           <div className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 text-xs font-black text-[#12294A]">
             <Smartphone className="h-3.5 w-3.5" />
-            <span>Твоё приложение</span>
+            <span>Превью открытки</span>
           </div>
 
           <p
@@ -634,12 +709,12 @@ export const PhoneTestGame: React.FC<PhoneTestGameProps> = ({
         <h3 className="font-display text-2xl font-black text-[#12294A] sm:text-3xl">
           {done
             ? 'Ура! Открытка отлично работает!'
-            : `Нажми на кнопку телефона: ${taps}/3`}
+            : `Проверь открытку прямо здесь: ${taps}/3`}
         </h3>
         <p className="mt-2 text-base font-bold text-[#1B3A6B]">
           {done
-            ? 'Каждый раз выпадает новое поздравление — можно дарить родным!'
-            : 'Проверь, как здорово меняются поздравления при каждом нажатии!'}
+            ? 'Каждый раз выпадает новое поздравление — всё работает идеально!'
+            : 'Нажми на кнопку слева и посмотри, как меняются поздравления!'}
         </p>
 
         {done && (

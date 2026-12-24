@@ -29,12 +29,34 @@ export function loadQuestState(): QuestState {
       recipients: Array.isArray(parsed.recipients)
         ? [parsed.recipients[0] ?? '', parsed.recipients[1] ?? '', parsed.recipients[2] ?? '']
         : base.recipients,
-      houses: base.houses.map((bh) => {
-        const found = parsed.houses?.find((ph) => ph.id === bh.id);
-        return found ? { ...bh, ...found } : bh;
-      }),
+      houses:
+        parsed.houses.length === base.houses.length
+          ? base.houses.map((bh) => {
+              const found = parsed.houses?.find((ph) => ph.id === bh.id);
+              return found ? { ...bh, ...found } : bh;
+            })
+          : base.houses.map((bh) => {
+              if (bh.id <= 4) {
+                const found = parsed.houses?.find((ph) => ph.id === bh.id);
+                return found ? { ...bh, ...found } : bh;
+              }
+              return bh;
+            }),
+      currentHouse:
+        parsed.houses.length === base.houses.length
+          ? Math.min(parsed.currentHouse ?? 1, base.houses.length + 1)
+          : Math.min(parsed.currentHouse ?? 1, 5),
+      cyberons:
+        parsed.houses.length === base.houses.length
+          ? parsed.cyberons ?? base.cyberons
+          : base.houses
+              .filter((bh) => bh.id <= 4 && parsed.houses?.find((ph) => ph.id === bh.id)?.passed)
+              .reduce((sum, bh) => sum + (bh.id === 1 || bh.id === 2 ? 1 : 2), 0),
       collected: Array.isArray(parsed.collected) ? parsed.collected : [],
       loadedGreetings: Array.isArray(parsed.loadedGreetings) ? parsed.loadedGreetings : [],
+      viewedMemes: Array.isArray(parsed.viewedMemes) ? parsed.viewedMemes : [],
+      memeStyles:
+        parsed.memeStyles && typeof parsed.memeStyles === 'object' ? parsed.memeStyles : {},
     };
   } catch {
     return memoryFallback ?? createInitialState();

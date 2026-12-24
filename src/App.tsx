@@ -1,20 +1,21 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Gift, HelpCircle, X } from 'lucide-react';
+import { Check, Gift, HelpCircle, Smile, X } from 'lucide-react';
 import { soundEngine } from './audio';
 import { BackgroundGiftsModal } from './components/BackgroundGiftsModal';
 import { Header } from './components/Header';
+import { MemePostcardModal } from './components/MemePostcardModal';
 import { TaskModal } from './components/TaskModal';
 import { SCREENSHOT_TITLES, ThunkableVisual } from './components/ThunkableVisual';
 import { VillageScene } from './components/VillageScene';
-import { HOUSES, SCARF_COLORS, VERBATIM_GREETINGS } from './data';
+import { HOUSES, ROAD_MEMES, SCARF_COLORS, VERBATIM_GREETINGS } from './data';
 import { clearQuestState, copyToClipboard, loadQuestState, saveQuestState } from './storage';
-import type { BearPose, MonitorMode, QuestState, ScreenshotId } from './types';
+import type { BearPose, MemeStyleConfig, MonitorMode, QuestState, ScreenshotId } from './types';
 
 export default function App() {
   const [state, setState] = useState<QuestState>(() => loadQuestState());
   const [activeHouseId, setActiveHouseId] = useState<number>(() => {
     const initial = loadQuestState();
-    return Math.min(initial.currentHouse, 7);
+    return Math.min(initial.currentHouse, HOUSES.length);
   });
   const [taskModalOpen, setTaskModalOpen] = useState(false);
   const [monitorMode, setMonitorMode] = useState<MonitorMode>('task');
@@ -35,6 +36,7 @@ export default function App() {
   const [toast, setToast] = useState<string | null>(null);
   const [postcardGreeting, setPostcardGreeting] = useState<string | null>(null);
   const [bgGiftsOpen, setBgGiftsOpen] = useState(false);
+  const [activeMemeId, setActiveMemeId] = useState<string | null>(null);
 
   const toastTimerRef = useRef<number | null>(null);
   const activeHouse = HOUSES.find((h) => h.id === activeHouseId) ?? HOUSES[0];
@@ -63,13 +65,17 @@ export default function App() {
         setZoomShot(null);
       } else if (zoomRealImg) {
         setZoomRealImg(null);
+      } else if (activeMemeId) {
+        setActiveMemeId(null);
+      } else if (bgGiftsOpen) {
+        setBgGiftsOpen(false);
       } else if (taskModalOpen) {
         setTaskModalOpen(false);
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [taskModalOpen, zoomRealImg, zoomShot]);
+  }, [activeMemeId, bgGiftsOpen, taskModalOpen, zoomRealImg, zoomShot]);
 
   const showToast = useCallback((text: string) => {
     setToast(text);
@@ -138,7 +144,7 @@ export default function App() {
         childName,
         recipients,
       }));
-      const target = Math.min(state.currentHouse, 7);
+      const target = Math.min(state.currentHouse, HOUSES.length);
       setActiveHouseId(target);
       scrollToElement(`house-${target}`);
     },
@@ -183,7 +189,7 @@ export default function App() {
             }
             return h;
           }),
-          currentHouse: Math.min(Math.max(prev.currentHouse, houseId + 1), 8),
+          currentHouse: Math.min(Math.max(prev.currentHouse, houseId + 1), HOUSES.length + 1),
           cyberons: Math.min(10, prev.cyberons + cGain),
           stars: prev.stars + sGain,
         };
@@ -195,7 +201,7 @@ export default function App() {
       setFeedbackMsg(null);
       setWrongCount(0);
 
-      if (houseId === 7) soundEngine.playFinale();
+      if (houseId === HOUSES.length) soundEngine.playFinale();
       else soundEngine.playDelivery();
 
       window.setTimeout(() => setCelebratingHouseId(null), 1400);
@@ -357,14 +363,46 @@ export default function App() {
     [showToast, state.collected]
   );
 
+  const handleOpenMeme = useCallback(
+    (memeId: string) => {
+      soundEngine.playTwinkle();
+      setActiveMemeId(memeId);
+      const alreadyViewed = (state.viewedMemes ?? []).includes(memeId);
+      if (!alreadyViewed) {
+        setState((prev) => {
+          const prevViewed = prev.viewedMemes ?? [];
+          if (prevViewed.includes(memeId)) return prev;
+          return {
+            ...prev,
+            viewedMemes: [...prevViewed, memeId],
+            stars: prev.stars + 1,
+          };
+        });
+        showToast('Открытка-мем получена по дороге! +1 ★');
+      }
+    },
+    [showToast, state.viewedMemes]
+  );
+
+  const handleSaveMemeStyle = useCallback((memeId: string, style: MemeStyleConfig) => {
+    setState((prev) => ({
+      ...prev,
+      memeStyles: {
+        ...(prev.memeStyles ?? {}),
+        [memeId]: style,
+      },
+    }));
+  }, []);
+
   const handleGoNext = useCallback(() => {
     soundEngine.playSled();
     setTaskModalOpen(false);
-    if (activeHouse.id >= 7) {
+    if (activeHouse.id >= HOUSES.length) {
       window.setTimeout(() => scrollToElement('station-final'), 120);
       return;
     }
     const nextId = activeHouse.id + 1;
+    const roadMeme = ROAD_MEMES.find((m) => m.houseId === activeHouse.id);
     setActiveHouseId(nextId);
     setMonitorMode('task');
     setHintLevel(0);
@@ -374,15 +412,19 @@ export default function App() {
         ? 'Ура! Впереди первый заснеженный домик!'
         : activeHouse.id === 4
           ? 'Бабушка подарила тебе 4 фона для открытки!'
-          : `Едем к домику №${nextId - 1}!`
+          : roadMeme
+            ? `Едем к домику №${nextId - 1}! По дороге тебя ждёт открытка-мем!`
+            : `Едем к домику №${nextId - 1}!`
     );
     window.setTimeout(() => {
       scrollToElement(`house-${nextId}`);
       if (activeHouse.id === 4) {
         setBgGiftsOpen(true);
+      } else if (roadMeme) {
+        window.setTimeout(() => handleOpenMeme(roadMeme.id), 380);
       }
     }, 120);
-  }, [activeHouse.id, scrollToElement, showToast]);
+  }, [activeHouse.id, handleOpenMeme, scrollToElement, showToast]);
 
   const handlePickScarf = useCallback(
     (scarfId: string) => {
@@ -408,12 +450,14 @@ export default function App() {
     setFoundTargets([]);
     setOrderSelection([]);
     setPostcardGreeting(null);
+    setBgGiftsOpen(false);
+    setActiveMemeId(null);
     setBearPose('wave');
     scrollToElement('station-intro');
     showToast('Путь начат заново!');
   }, [scrollToElement, showToast]);
 
-  const currentUnlockedId = Math.min(state.currentHouse, 7);
+  const currentUnlockedId = Math.min(state.currentHouse, HOUSES.length);
 
   return (
     <div className="min-h-screen bg-[#D9ECFF] text-[#12294A]">
@@ -470,11 +514,12 @@ export default function App() {
           onRestart={handleRestart}
           postcardGreeting={postcardGreeting}
           onPickScarf={handlePickScarf}
+          onOpenMeme={handleOpenMeme}
         />
       </main>
 
       {/* MINIMAL floating bottom action pills (NO ugly dark bottom dock panel!) */}
-      {!taskModalOpen && (
+      {!taskModalOpen && !activeMemeId && !bgGiftsOpen && (
         <div className="fixed bottom-5 right-5 z-40 flex flex-wrap items-center justify-end gap-2.5">
           <button
             type="button"
@@ -611,23 +656,64 @@ export default function App() {
         </div>
       )}
 
-      {/* Floating button on the map to re-open Grandma's 4 downloadable backgrounds anytime after House 4 */}
-      {state.houses.find((h) => h.id === 4)?.passed && !taskModalOpen && !bgGiftsOpen && (
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playPop();
-            setBgGiftsOpen(true);
-          }}
-          className="fixed bottom-5 right-5 z-40 inline-flex min-h-[54px] items-center gap-2.5 rounded-2xl border-2 border-[#FFF9F2] bg-[#F5B324] px-5 font-display text-sm font-black text-[#12294A] shadow-[0_6px_0_#B57D0C,0_12px_28px_rgba(18,41,74,0.28)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer sm:text-base"
-        >
-          <Gift className="h-5 w-5 text-[#E23B3B]" />
-          <span>Фоны от бабушки (4)</span>
-        </button>
+      {/* Bottom-left unlocked rewards shelf: Meme postcards album + Grandma's 4 wallpapers */}
+      {!taskModalOpen && !bgGiftsOpen && !activeMemeId && (
+        <div className="fixed bottom-5 left-5 z-40 flex flex-wrap items-center gap-2.5">
+          {(() => {
+            const unlockedMemes = ROAD_MEMES.filter(
+              (m) => state.houses.find((h) => h.id === m.houseId)?.passed
+            );
+            if (unlockedMemes.length === 0) return null;
+            const latestMeme = unlockedMemes[unlockedMemes.length - 1];
+            return (
+              <button
+                type="button"
+                onClick={() => handleOpenMeme(latestMeme.id)}
+                className="inline-flex min-h-[50px] items-center gap-2 rounded-2xl border-2 border-[#FFF9F2] bg-[#2F80ED] px-4 font-display text-sm font-black text-white shadow-[0_6px_0_#1A56B0,0_12px_28px_rgba(18,41,74,0.28)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer sm:px-5"
+              >
+                <Smile className="h-5 w-5 text-[#FFF3D6]" />
+                <span>Открытки-мемы ({unlockedMemes.length}/{ROAD_MEMES.length})</span>
+              </button>
+            );
+          })()}
+
+          {state.houses.find((h) => h.id === 4)?.passed && (
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPop();
+                setBgGiftsOpen(true);
+              }}
+              className="inline-flex min-h-[50px] items-center gap-2 rounded-2xl border-2 border-[#FFF9F2] bg-[#F5B324] px-4 font-display text-sm font-black text-[#12294A] shadow-[0_6px_0_#B57D0C,0_12px_28px_rgba(18,41,74,0.28)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer sm:px-5"
+            >
+              <Gift className="h-5 w-5 text-[#E23B3B]" />
+              <span>Фоны от бабушки (4)</span>
+            </button>
+          )}
+        </div>
       )}
 
       {/* Grandma's 4 downloadable New Year card backgrounds modal */}
-      {bgGiftsOpen && <BackgroundGiftsModal onClose={() => setBgGiftsOpen(false)} />}
+      {bgGiftsOpen && (
+        <BackgroundGiftsModal
+          onClose={() => {
+            setBgGiftsOpen(false);
+            if (!(state.viewedMemes ?? []).includes('meme-keyboard-meow')) {
+              window.setTimeout(() => handleOpenMeme('meme-keyboard-meow'), 180);
+            }
+          }}
+        />
+      )}
+
+      {/* Collectible Decorated Meme Postcard Modal */}
+      {activeMemeId && (
+        <MemePostcardModal
+          initialMemeId={activeMemeId}
+          state={state}
+          onSaveStyle={handleSaveMemeStyle}
+          onClose={() => setActiveMemeId(null)}
+        />
+      )}
     </div>
   );
 }

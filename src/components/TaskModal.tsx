@@ -4,15 +4,15 @@ import {
   ArrowRight,
   Check,
   Copy,
+  Download,
   ExternalLink,
   HelpCircle,
   RotateCcw,
-  Shuffle,
   Snowflake,
   Sparkles,
   X,
 } from 'lucide-react';
-import { CARD_PALETTES, GRANDMA_BACKGROUNDS, VERBATIM_GREETINGS } from '../data';
+import { BUTTON_BACKGROUNDS, GRANDMA_BACKGROUNDS, ROAD_MEMES, VERBATIM_GREETINGS } from '../data';
 import { soundEngine } from '../audio';
 import type { HouseDefinition, MonitorMode, QuestState, ScreenshotId } from '../types';
 import { DragDropDemo } from './DragDropDemo';
@@ -21,19 +21,18 @@ import {
   BlocksPuzzleGame,
   DecorateCardGame,
   PhoneTestGame,
-  SurpriseSackGame,
   WishListGame,
 } from './FunMiniGames';
 import { MagicLoupe } from './MagicLoupe';
 import { RenameDemo } from './RenameDemo';
 import { ThunkableVisual } from './ThunkableVisual';
 
-const BEAR_CUTOUT = '/assets/images/bear_sled_cutout.png';
-const GIFT_CUTOUT = '/assets/images/gift_cutout.png';
-const GIFT_BLUE_CUTOUT = '/assets/images/gift_blue_cutout.png';
-const GIFT_GREEN_CUTOUT = '/assets/images/gift_green_cutout.png';
-const STAR_CUTOUT = '/assets/images/star_cutout.png';
-const HOUSE_LIT_CUTOUT = '/assets/images/house_lit_cutout.png';
+const BEAR_CUTOUT = './assets/images/bear_sled_cutout.png';
+const GIFT_CUTOUT = './assets/images/gift_cutout.png';
+const GIFT_BLUE_CUTOUT = './assets/images/gift_blue_cutout.png';
+const GIFT_GREEN_CUTOUT = './assets/images/gift_green_cutout.png';
+const STAR_CUTOUT = './assets/images/star_cutout.png';
+const HOUSE_LIT_CUTOUT = './assets/images/house_lit_cutout.png';
 
 interface TaskModalProps {
   house: HouseDefinition;
@@ -198,7 +197,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
         <div className="flex items-center gap-3">
           {house.id === 1 ? (
             <img src={GIFT_CUTOUT} alt="" className="h-10 w-10 object-contain" />
-          ) : house.id === 7 ? (
+          ) : house.id === 6 ? (
             <img src={HOUSE_LIT_CUTOUT} alt="" className="h-11 w-11 object-contain" />
           ) : (
             <img
@@ -366,7 +365,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       {/* Right: Happy resident receiving the gift */}
                       <div className="relative z-10 flex flex-col items-center">
                         <div className="relative">
-                          {house.id >= 2 && house.id <= 6 && house.portraitUrl ? (
+                          {house.id >= 2 && house.id <= 5 && house.portraitUrl ? (
                             <img
                               src={house.portraitUrl}
                               alt={house.resident}
@@ -424,6 +423,30 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                         </div>
                       </div>
                     )}
+
+                    {/* Bonus teaser: Cat Meme Postcard unlocked along the road! */}
+                    {(() => {
+                      const unlockedMeme = ROAD_MEMES.find((m) => m.houseId === house.id);
+                      if (!unlockedMeme) return null;
+                      return (
+                        <div className="mt-2 flex items-center gap-3.5 rounded-3xl bg-[#EAF4FF] px-4 py-3 text-left shadow-md ring-2 ring-[#2F80ED]">
+                          <img
+                            src={unlockedMeme.imageUrl}
+                            alt={unlockedMeme.title}
+                            referrerPolicy="no-referrer"
+                            className="h-16 w-14 shrink-0 rounded-xl border-2 border-white object-cover shadow"
+                          />
+                          <div>
+                            <div className="text-xs font-black text-[#2F80ED]">
+                              Открытка-мем #{unlockedMeme.number} получена по дороге!
+                            </div>
+                            <div className="font-display text-base font-black text-[#12294A]">
+                              «{unlockedMeme.title}» — сейчас откроем и красиво оформим!
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
 
@@ -448,7 +471,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   className="mt-7 inline-flex min-h-[62px] items-center gap-3 rounded-2xl bg-[#E23B3B] px-11 font-display text-2xl font-black text-white shadow-[0_6px_0_#9E2121] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
                 >
                   <span>
-                    {house.id === 7
+                    {house.id === 6
                       ? 'Открыть ваучер!'
                       : house.id === 4
                         ? 'Забрать 4 фона на карте!'
@@ -490,13 +513,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   <BlocksPuzzleGame onComplete={onCompleteHouse} />
                 )}
 
-                {/* House 4 (Бабушка и внуки): Fun surprise gift sack mini-game */}
+                {/* House 4 (Бабушка и внуки): Family wish-list mini-game specifically for Grandma */}
                 {house.id === 4 && (
-                  <SurpriseSackGame onComplete={onCompleteHouse} />
-                )}
-
-                {/* House 5 (Близнецы): Fun fill-the-wish-list mini-game */}
-                {house.id === 5 && (
                   <WishListGame
                     loadedGreetings={state.loadedGreetings}
                     onToggleGreeting={onToggleGreeting}
@@ -504,8 +522,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   />
                 )}
 
-                {/* House 6 (Аня): Fun card decoration studio */}
-                {house.id === 6 && (
+                {/* House 5 (Аня): Fun card & button decoration studio */}
+                {house.id === 5 && (
                   <DecorateCardGame
                     paletteId={state.palette}
                     onSelectPalette={onSelectPalette}
@@ -513,8 +531,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                   />
                 )}
 
-                {/* House 7 (Твой дом): Fun final smartphone tap game */}
-                {house.id === 7 && (
+                {/* House 6 (Твой дом): Fun final smartphone tap game */}
+                {house.id === 6 && (
                   <PhoneTestGame
                     paletteId={state.palette}
                     postcardTaps={state.postcardTaps}
@@ -527,8 +545,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 {house.id !== 3 &&
                   house.id !== 4 &&
                   house.id !== 5 &&
-                  house.id !== 6 &&
-                  house.id !== 7 && (
+                  house.id !== 6 && (
                     <>
                       {house.quizType === 'order' && house.orderBlocks && (
                         <div className="grid gap-3 sm:grid-cols-3">
@@ -609,7 +626,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                     alt={house.resident}
                     referrerPolicy="no-referrer"
                     className={`h-60 w-60 rounded-[36px] border-[7px] border-white shadow-[0_22px_48px_rgba(18,41,74,0.26)] sm:h-72 sm:w-72 md:h-80 md:w-80 ${
-                      house.id === 7 ? 'bg-[#FFFDF9] object-contain p-4' : 'object-cover'
+                      house.id === 6 ? 'bg-[#FFFDF9] object-contain p-4' : 'object-cover'
                     }`}
                   />
                   <span className="absolute -bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-[#12294A] px-5 py-1.5 font-display text-lg font-black text-[#FFF9F2] shadow-lg ring-3 ring-[#F5B324]">
@@ -738,6 +755,58 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             </div>
           )}
 
+          {/* Downloadable festive Button backgrounds on Anya's button styling steps */}
+          {mode === 'task' && !isIntroVisible && activeReal?.showButtonBackgrounds && (
+            <div className="rounded-3xl bg-[#FFFDF9] p-4 shadow-md ring-2 ring-[#9CC8F5] sm:p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="font-display text-lg font-black text-[#12294A] sm:text-xl">
+                  Фоны для кнопки «Button1» (можешь скачать или просто покрасить во вкладке Fill!)
+                </h2>
+                <span className="rounded-full bg-[#EAF4FF] px-3 py-1 text-xs font-black text-[#1B3A6B]">
+                  Нажми «Скачать» → загрузи через Image → Upload files
+                </span>
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {BUTTON_BACKGROUNDS.map((bg) => (
+                  <div
+                    key={bg.id}
+                    className="flex items-center justify-between gap-3 rounded-2xl bg-[#F2F8FF] p-2.5 ring-1 ring-[#CFE6FF]"
+                  >
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onZoomRealImage({
+                          url: bg.url,
+                          label: `Фон для кнопки: ${bg.title}`,
+                          caption: 'Скачай картинку и загрузи в Button1 → Background → Image → Upload files!',
+                        })
+                      }
+                      className="flex items-center gap-2.5 text-left cursor-pointer"
+                    >
+                      <img
+                        src={bg.url}
+                        alt={bg.title}
+                        className="h-14 w-20 shrink-0 rounded-xl border-2 border-white object-cover shadow"
+                      />
+                      <span className="font-display text-sm font-black text-[#12294A]">
+                        {bg.title}
+                      </span>
+                    </button>
+                    <a
+                      href={bg.url}
+                      download={bg.filename}
+                      onClick={() => soundEngine.playPop()}
+                      className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-[#2F80ED] px-3.5 text-xs font-black text-white shadow-sm hover:bg-[#1E6ED9]"
+                    >
+                      <Download className="h-3.5 w-3.5" />
+                      <span>Скачать</span>
+                    </a>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Custom greeting builder + ready-made templates — shown ONLY on text-entry steps! */}
           {mode === 'task' &&
             !isIntroVisible &&
@@ -856,14 +925,12 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       ? house.id === 3
                         ? 'Поиграем! Соедини блоки как конструктор и проверь кнопку на телефончике!'
                         : house.id === 4
-                          ? 'Поиграем! Нажми на подарок 3 раза и поймай случайные поздравления!'
+                          ? 'Поиграем! Выбери 3 тёплых поздравления для бабушки и внуков — можно добавить и своё!'
                           : house.id === 5
-                            ? 'Поиграем! Положи любые 3 пожелания в синий список list — можно и своё!'
+                            ? 'Поиграем! Выбери краски открытки, фон для кнопки (цвет Fill или картинку Image) и наклейку!'
                             : house.id === 6
-                              ? 'Выбери любимые краски и наклейку — открытка сразу засияет!'
-                              : house.id === 7
-                                ? 'Нажми на кнопку на телефоне 3 раза и проверь, как работает твоя открытка!'
-                                : hintText ?? house.bearSpeech
+                              ? 'Нажми на кнопку на открытке 3 раза и проверь, как меняются поздравления!'
+                              : hintText ?? house.bearSpeech
                       : hintText ??
                         activeRename?.caption ??
                         activeReal?.caption ??
