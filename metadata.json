@@ -1,0 +1,6 @@
+{
+  "name": "Санный экспресс KIBERONE",
+  "description": "Интерактивный урок-квест по созданию новогоднего приложения-поздравления в Thunkable: 7 домиков, подсказки мишки, кошелёк с киберонами и финальный ваучер.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

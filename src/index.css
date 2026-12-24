@@ -1,0 +1,503 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --font-sans: "Rubik", ui-sans-serif, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-ice-100: #eaf4ff;
+  --color-ice-200: #cfe6ff;
+  --color-ice-300: #9cc8f5;
+  --color-night-900: #12294a;
+  --color-night-800: #1b3a6b;
+  --color-scrim: #0e1e36;
+  --color-wood-500: #b9793f;
+  --color-wood-700: #8a5326;
+  --color-snow-warm: #fff9f2;
+  --color-festive-red: #e23b3b;
+  --color-festive-gold: #f5b324;
+  --color-pine: #2e7d5b;
+  --color-electric: #2f80ed;
+  --color-berry: #d64b8a;
+  --color-success: #34a853;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: var(--font-sans);
+}
+
+html.reduced-motion {
+  scroll-behavior: auto;
+}
+
+/* Custom winter palette scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: #cfe6ff;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1b3a6b;
+  border-radius: 999px;
+  border: 2px solid #cfe6ff;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #2f80ed;
+}
+
+/* Extra-large high-contrast friendly winter tree cursor inside the scene wrapper */
+.sled-cursor {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 5L12 27h8L9 46h42L40 27h8L30 5z' fill='%232E7D5B' stroke='%23FFF9F2' stroke-width='4.5' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='8.5' r='5.5' fill='%23F5B324' stroke='%23FFF9F2' stroke-width='2'/%3E%3Ccircle cx='24' cy='31' r='3.4' fill='%23E23B3B'/%3E%3Ccircle cx='35' cy='37' r='3.4' fill='%23F5B324'/%3E%3Ccircle cx='22' cy='41' r='2.8' fill='%239CC8F5'/%3E%3Crect x='26' y='46' width='8' height='8' rx='2' fill='%238A5326' stroke='%23FFF9F2' stroke-width='2'/%3E%3C/svg%3E") 30 5, auto;
+}
+
+/* Crisp thin white sticker outline for transparent cutout PNG characters */
+.bear-sticker {
+  filter:
+    drop-shadow(0 0 2px #FFF9F2)
+    drop-shadow(0 0 2px #FFF9F2)
+    drop-shadow(0 14px 22px rgba(14, 30, 54, 0.32));
+}
+
+.cottage-cutout {
+  filter: drop-shadow(0 20px 26px rgba(14, 30, 54, 0.24));
+}
+
+.cottage-cutout-glow {
+  filter:
+    drop-shadow(0 0 18px rgba(245, 179, 36, 0.55))
+    drop-shadow(0 20px 26px rgba(14, 30, 54, 0.28));
+}
+
+/* Compositor-only animations */
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(var(--drift, 26px), 108vh, 0) rotate(var(--spin, 300deg));
+    opacity: 0;
+  }
+}
+
+@keyframes snowBurst {
+  0% {
+    transform: translate3d(0, 0, 0) scale(0.4) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--dx, 32px), var(--dy, -32px), 0) scale(1.18) rotate(210deg);
+    opacity: 0;
+  }
+}
+
+@keyframes snowmanHappy {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+  25% {
+    transform: translate3d(0, -24px, 0) scale(1.12, 0.95) rotate(-10deg);
+  }
+  55% {
+    transform: translate3d(0, -12px, 0) scale(1.06, 1.06) rotate(10deg);
+  }
+  80% {
+    transform: translate3d(0, -4px, 0) scale(1.02) rotate(-5deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scale(1) rotate(0deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes floatGentle {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -6px, 0);
+  }
+}
+
+@keyframes sledRide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(0, -5px, 0) rotate(1.2deg);
+  }
+}
+
+@keyframes sledCelebrate {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  30% {
+    transform: translate3d(0, -14px, 0) scale(1.06) rotate(-3deg);
+  }
+  65% {
+    transform: translate3d(0, -4px, 0) scale(1.02) rotate(3deg);
+  }
+}
+
+@keyframes ringPulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.1);
+    opacity: 0.65;
+  }
+}
+
+@keyframes bulbGlow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes flyCoin {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: translate3d(18px, -48px, 0) scale(1.25);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(60px, -110px, 0) scale(0.4);
+  }
+}
+
+@keyframes monitorPower {
+  0% {
+    opacity: 0.35;
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes auroraShift {
+  0%, 100% {
+    transform: translate3d(-4%, 0, 0) scaleX(1.02);
+    opacity: 0.42;
+  }
+  50% {
+    transform: translate3d(4%, -8px, 0) scaleX(1.08);
+    opacity: 0.66;
+  }
+}
+
+@keyframes giftRain {
+  0% {
+    transform: translate3d(0, -16vh, 0) rotate(var(--rot-start, -15deg));
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(var(--drift, 28px), 112vh, 0) rotate(var(--rot-end, 35deg));
+    opacity: 0;
+  }
+}
+
+@keyframes snowmanSway {
+  0%, 100% {
+    transform: rotate(-4deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotate(4deg) translate3d(0, -5px, 0);
+  }
+}
+
+@keyframes snowmanWave {
+  0%, 100% {
+    transform: scaleX(-1) rotate(-3.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scaleX(-1) rotate(3.5deg) translate3d(0, -6px, 0);
+  }
+}
+
+.anim-snow {
+  animation: snowfall var(--dur, 12s) linear infinite;
+  will-change: transform, opacity;
+}
+
+.anim-snow-burst {
+  animation: snowBurst 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.anim-snowman-happy {
+  transform-origin: 50% 96%;
+  animation: snowmanHappy 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.anim-star-twinkle {
+  animation: starTwinkle var(--dur, 3.2s) ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.anim-gift-rain {
+  animation: giftRain var(--dur, 5s) linear infinite;
+  will-change: transform, opacity;
+}
+
+.anim-snowman {
+  transform-origin: 50% 96%;
+  animation: snowmanSway 3.1s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-snowman-flip {
+  transform-origin: 50% 96%;
+  animation: snowmanWave 3.5s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-float {
+  animation: floatGentle 3.2s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-sled {
+  animation: sledRide 2.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-celebrate {
+  animation: sledCelebrate 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform;
+}
+
+.anim-ring {
+  animation: ringPulse 1.5s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.anim-bulb {
+  animation: bulbGlow 2.4s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.anim-fly-coin {
+  animation: flyCoin 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.anim-monitor-in {
+  animation: monitorPower 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.anim-aurora {
+  animation: auroraShift 11s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes garlandTwinkle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1.08);
+    filter: brightness(1.25);
+  }
+  50% {
+    opacity: 0.48;
+    transform: scale(0.84);
+    filter: brightness(0.85);
+  }
+}
+
+@keyframes snowTrailDrift {
+  0% {
+    opacity: 0.95;
+    transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(0.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(calc(var(--tx, 0px) + var(--dx, 0px)), calc(var(--ty, 0px) + var(--dy, -24px)), 0) scale(1.25) rotate(220deg);
+  }
+}
+
+@keyframes giftDeliverFly {
+  0% {
+    transform: translate3d(-96px, 24px, 0) scale(0.7) rotate(-18deg);
+    opacity: 0.95;
+  }
+  45% {
+    transform: translate3d(0px, -38px, 0) scale(1.2) rotate(6deg);
+    opacity: 1;
+  }
+  78% {
+    transform: translate3d(88px, 8px, 0) scale(1.02) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(88px, 8px, 0) scale(1.02) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes thankYouPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0) scale(0.82);
+  }
+  65% {
+    opacity: 1;
+    transform: translate3d(0, -4px, 0) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes starHalo {
+  0%, 100% {
+    transform: scale(0.92) rotate(0deg);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scale(1.16) rotate(18deg);
+    opacity: 1;
+  }
+}
+
+.anim-garland {
+  animation: garlandTwinkle var(--dur, 1.8s) ease-in-out infinite;
+  will-change: transform, opacity, filter;
+}
+
+.anim-snow-trail {
+  animation: snowTrailDrift 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.anim-gift-deliver {
+  animation: giftDeliverFly 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+.anim-thankyou-pop {
+  animation: thankYouPop 0.65s cubic-bezier(0.16, 1, 0.3, 1) 0.85s both;
+  will-change: transform, opacity;
+}
+
+.anim-star-halo {
+  animation: starHalo 2.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Reduced motion honors both OS preference and in-app toggle */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .anim-snow,
+  .anim-snow-burst,
+  .anim-snow-trail,
+  .anim-garland,
+  .anim-gift-deliver,
+  .anim-thankyou-pop,
+  .anim-star-halo,
+  .anim-snowman-happy,
+  .anim-star-twinkle,
+  .anim-gift-rain,
+  .anim-snowman,
+  .anim-snowman-flip,
+  .anim-float,
+  .anim-sled,
+  .anim-celebrate,
+  .anim-ring,
+  .anim-bulb,
+  .anim-aurora,
+  .anim-monitor-in {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+    opacity: 1 !important;
+  }
+}
+
+html.reduced-motion .anim-snow,
+html.reduced-motion .anim-snow-burst,
+html.reduced-motion .anim-snow-trail,
+html.reduced-motion .anim-garland,
+html.reduced-motion .anim-gift-deliver,
+html.reduced-motion .anim-thankyou-pop,
+html.reduced-motion .anim-star-halo,
+html.reduced-motion .anim-snowman-happy,
+html.reduced-motion .anim-star-twinkle,
+html.reduced-motion .anim-gift-rain,
+html.reduced-motion .anim-snowman,
+html.reduced-motion .anim-snowman-flip,
+html.reduced-motion .anim-float,
+html.reduced-motion .anim-sled,
+html.reduced-motion .anim-celebrate,
+html.reduced-motion .anim-ring,
+html.reduced-motion .anim-bulb,
+html.reduced-motion .anim-aurora,
+html.reduced-motion .anim-monitor-in {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  opacity: 1 !important;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 3px solid #f5b324;
+  outline-offset: 2px;
+}
+
+/* Bear cutout integration onto bright snow slope */
+.bear-cutout {
+  mix-blend-mode: multiply;
+  filter: drop-shadow(0 12px 14px rgba(18, 41, 74, 0.22));
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}

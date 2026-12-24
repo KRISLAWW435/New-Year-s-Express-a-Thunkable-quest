@@ -1,11 +1,22 @@
-<div align="center">
+# Новогодний экспресс — квест по Thunkable
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+Интерактивный новогодний веб-квест для детей по созданию мобильного приложения-открытки в **Thunkable**.
 
-  <h1>Built with AI Studio</h2>
+## Что внутри
+- Пошаговое приключение по заснеженной деревне со стартом и 6 домиками.
+- Живые скриншоты интерфейса Thunkable с интерактивной снежной лупой и анимациями перетаскивания.
+- Дружелюбные знакомства с персонажами, игровые задания, коллекционные звёзды, подарочные зимние фоны для открытки и фоновая новогодняя мелодия.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Запуск локально
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
+```bash
+npm install
+npm run dev
+```
 
-</div>
+## Проверка и сборка для продакшена
+
+```bash
+npm run lint
+npm run build
+```
