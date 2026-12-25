@@ -9,239 +9,211 @@ const STAR_ICON = './assets/images/star_cutout.png';
 const GIFT_ICON = './assets/images/gift_cutout.png';
 
 /**
- * Single cohesive vector pine-spruce garland spanning seamlessly across the header rim
- * with fluffy snow caps, miniature baubles, red bows, and zero overlap on header controls.
+ * Refined cohesive vector spruce garland spanning the full top rim of the header.
+ * Lush layered curved pine tufts (never harsh straight sticks), soft snow drifts,
+ * warm glowing fairy lights, and integrated left baubles & right Santa hat.
  */
-const SpruceGarlandSvg: React.FC = () => {
-  // Deterministic pine tuft positions along the draped curve
-  const tufts = useMemo(() => {
-    const items: { x: number; y: number; angle: number; scale: number }[] = [];
-    for (let i = 0; i <= 54; i++) {
-      const t = i / 54;
-      const x = 14 + t * 1172;
-      // Gentle triple swag curve matching the header silhouette
-      const wave = Math.sin(t * Math.PI * 3);
-      const y = 38 - wave * 11;
-      const angle = Math.cos(t * Math.PI * 3) * -14;
-      const scale = 0.85 + (i % 3) * 0.14;
-      items.push({ x, y, angle, scale });
+const VectorGarlandSvg: React.FC<{ reducedMotion: boolean }> = ({ reducedMotion }) => {
+  // Curved pine bough positions hugging a graceful double-swag arc from edge to edge
+  const boughs = useMemo(() => {
+    const items: { x: number; y: number; r: number; s: number }[] = [];
+    const count = 42;
+    for (let i = 0; i <= count; i++) {
+      const t = i / count;
+      const x = 18 + t * 988;
+      // Gentle symmetric double arch dipped softly at center and edges
+      const y = 30 - Math.sin(t * Math.PI * 2) * 0 - Math.abs(Math.sin(t * Math.PI * 2.5)) * 10;
+      const slope = Math.cos(t * Math.PI * 2.5) * -10;
+      const s = 0.88 + (i % 3) * 0.1;
+      items.push({ x, y, r: slope, s });
     }
     return items;
   }, []);
 
-  const miniBaubles = useMemo(
+  const ornaments = useMemo(
     () => [
-      { x: 96, y: 40, r: 5.5, c: '#E23B3B' },
-      { x: 168, y: 29, r: 4.5, c: '#F5B324' },
-      { x: 256, y: 31, r: 5, c: '#3E92F2' },
-      { x: 344, y: 43, r: 5.5, c: '#E23B3B' },
-      { x: 422, y: 48, r: 4.5, c: '#F5B324' },
-      { x: 506, y: 36, r: 5, c: '#3E92F2' },
-      { x: 600, y: 27, r: 6, c: '#E23B3B' },
-      { x: 696, y: 36, r: 5, c: '#F5B324' },
-      { x: 778, y: 48, r: 5.5, c: '#3E92F2' },
-      { x: 856, y: 43, r: 4.5, c: '#E23B3B' },
-      { x: 944, y: 31, r: 5.5, c: '#F5B324' },
-      { x: 1032, y: 29, r: 5, c: '#3E92F2' },
-      { x: 1104, y: 40, r: 5.5, c: '#E23B3B' },
+      { x: 112, y: 31, r: 5.5, fill: '#E23B3B' },
+      { x: 214, y: 24, r: 5, fill: '#F5B324' },
+      { x: 318, y: 29, r: 5.5, fill: '#2F80ED' },
+      { x: 416, y: 24, r: 5, fill: '#E23B3B' },
+      { x: 512, y: 22, r: 6, fill: '#F5B324' },
+      { x: 608, y: 24, r: 5, fill: '#2F80ED' },
+      { x: 706, y: 29, r: 5.5, fill: '#E23B3B' },
+      { x: 810, y: 24, r: 5, fill: '#F5B324' },
+      { x: 912, y: 31, r: 5.5, fill: '#2F80ED' },
+    ],
+    []
+  );
+
+  const fairyLights = useMemo(
+    () => [
+      { x: 72, y: 33, c: '#FFE58F', delay: '0s' },
+      { x: 164, y: 24, c: '#FFF2B2', delay: '0.5s' },
+      { x: 266, y: 28, c: '#FFD666', delay: '1.1s' },
+      { x: 368, y: 27, c: '#FFF2B2', delay: '0.3s' },
+      { x: 464, y: 23, c: '#FFE58F', delay: '1.4s' },
+      { x: 560, y: 23, c: '#FFF2B2', delay: '0.8s' },
+      { x: 658, y: 27, c: '#FFD666', delay: '0.2s' },
+      { x: 758, y: 28, c: '#FFF2B2', delay: '1.2s' },
+      { x: 862, y: 24, c: '#FFE58F', delay: '0.6s' },
+      { x: 952, y: 33, c: '#FFF2B2', delay: '0.9s' },
     ],
     []
   );
 
   return (
     <svg
-      viewBox="0 0 1200 64"
+      viewBox="0 0 1024 64"
       preserveAspectRatio="xMidYMid meet"
-      className="pointer-events-none select-none absolute inset-x-0 -top-[32px] z-20 h-[48px] w-full overflow-visible sm:-top-[36px] sm:h-[54px]"
+      className="pointer-events-none select-none absolute -inset-x-2 -top-[28px] z-20 h-[56px] w-[calc(100%+16px)] overflow-visible sm:-top-[32px] sm:h-[64px]"
       aria-hidden="true"
     >
       <defs>
-        <linearGradient id="spruceSnow" x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id="pineDeep" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#1D6644" />
+          <stop offset="100%" stopColor="#0E3824" />
+        </linearGradient>
+        <linearGradient id="pineBright" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#46A876" />
+          <stop offset="100%" stopColor="#1F6F49" />
+        </linearGradient>
+        <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="100%" stopColor="#DCEEFF" />
+          <stop offset="100%" stopColor="#D6EBFF" />
         </linearGradient>
-        <linearGradient id="spruceCore" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2E7D5B" />
-          <stop offset="100%" stopColor="#123D29" />
+        <radialGradient id="ornRed" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#FF8585" />
+          <stop offset="55%" stopColor="#DC2B2B" />
+          <stop offset="100%" stopColor="#851313" />
+        </radialGradient>
+        <radialGradient id="ornBlue" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#A6D8FF" />
+          <stop offset="55%" stopColor="#2F80ED" />
+          <stop offset="100%" stopColor="#133D7A" />
+        </radialGradient>
+        <radialGradient id="ornGold" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stopColor="#FFF0B3" />
+          <stop offset="55%" stopColor="#F5B324" />
+          <stop offset="100%" stopColor="#A16A08" />
+        </radialGradient>
+        <linearGradient id="santaVelvet" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F24949" />
+          <stop offset="65%" stopColor="#C92222" />
+          <stop offset="100%" stopColor="#851212" />
         </linearGradient>
-        <filter id="garlandDrop" x="-5%" y="-20%" width="110%" height="160%">
-          <feDropShadow dx="0" dy="4" stdDeviation="3" floodColor="#0E1E36" floodOpacity="0.34" />
+        <filter id="garlandSoftShadow" x="-4%" y="-25%" width="108%" height="175%">
+          <feDropShadow dx="0" dy="4" stdDeviation="3.5" floodColor="#0E1E36" floodOpacity="0.34" />
         </filter>
       </defs>
 
-      <g filter="url(#garlandDrop)">
-        {/* Back pine branch spine for seamless visual continuity */}
+      <g filter="url(#garlandSoftShadow)">
+        {/* Integrated warm hanging ornament pair anchored directly under the left branch */}
+        <g>
+          <line x1="28" y1="28" x2="28" y2="48" stroke="#E4F1FF" strokeWidth="1.4" />
+          <rect x="24.5" y="46.5" width="7" height="4" rx="1" fill="#F5B324" />
+          <circle cx="28" cy="60" r="10.5" fill="url(#ornRed)" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="0.9" />
+          <path d="M28,54 V66 M22,60 H34" stroke="#FFFFFF" strokeWidth="1.2" strokeLinecap="round" opacity="0.85" />
+          <circle cx="24" cy="56" r="2.2" fill="#FFFFFF" opacity="0.45" />
+        </g>
+        <g>
+          <line x1="48" y1="30" x2="48" y2="42" stroke="#E4F1FF" strokeWidth="1.3" />
+          <rect x="45" y="40.5" width="6" height="3.5" rx="1" fill="#F5B324" />
+          <circle cx="48" cy="51.5" r="8" fill="url(#ornGold)" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="0.8" />
+          <circle cx="45" cy="48.5" r="1.9" fill="#FFFFFF" opacity="0.55" />
+        </g>
+
+        {/* Continuous curved inner evergreen rope */}
         <path
-          d="M6,44 C110,16 250,16 360,42 C460,60 540,18 600,20 C660,18 740,60 840,42 C950,16 1090,16 1194,44"
+          d="M14,32 C160,12 310,36 420,24 C470,18 554,18 604,24 C714,36 864,12 1010,32"
           fill="none"
-          stroke="url(#spruceCore)"
-          strokeWidth="15"
+          stroke="url(#pineDeep)"
+          strokeWidth="22"
           strokeLinecap="round"
         />
 
-        {/* Layered needle fans giving lush, realistic evergreen volume */}
-        {tufts.map((t, i) => (
-          <g key={i} transform={`translate(${t.x} ${t.y}) rotate(${t.angle}) scale(${t.scale})`}>
-            <path
-              d="M0,0 L-16,-12 M0,0 L-18,-3 M0,0 L-15,9 M0,0 L-6,13 M0,0 L6,13 M0,0 L15,9 M0,0 L18,-3 M0,0 L16,-12"
-              stroke="#14452E"
-              strokeWidth="4.2"
-              strokeLinecap="round"
-            />
-            <path
-              d="M0,0 L-13,-9 M0,0 L-14,4 M0,0 L-4,11 M0,0 L4,11 M0,0 L14,4 M0,0 L13,-9"
-              stroke="#24724D"
-              strokeWidth="2.8"
-              strokeLinecap="round"
-            />
-            <path
-              d="M0,0 L-9,-7 M0,0 L0,-11 M0,0 L9,-7"
-              stroke="#46A171"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-            />
+        {/* Plush organic rounded spruce clusters (no harsh straight spikes) */}
+        {boughs.map((b, i) => (
+          <g key={i} transform={`translate(${b.x} ${b.y}) rotate(${b.r}) scale(${b.s})`}>
+            <ellipse cx="-10" cy="4" rx="11" ry="6.5" transform="rotate(-24 -10 4)" fill="#154D32" />
+            <ellipse cx="10" cy="4" rx="11" ry="6.5" transform="rotate(24 10 4)" fill="#154D32" />
+            <ellipse cx="0" cy="-6" rx="8" ry="10" fill="url(#pineDeep)" />
+            <ellipse cx="-8" cy="-1" rx="9" ry="5.5" transform="rotate(-22 -8 -1)" fill="url(#pineBright)" />
+            <ellipse cx="8" cy="-1" rx="9" ry="5.5" transform="rotate(22 8 -1)" fill="url(#pineBright)" />
+            <ellipse cx="0" cy="-3" rx="6.5" ry="5" fill="#5BC18B" opacity="0.55" />
           </g>
         ))}
 
-        {/* Soft fluffy winter snowcaps resting along upper garland crests */}
+        {/* Soft pillowy snow caps resting on the upper garland crests */}
         <path
-          d="M64,33 C98,17 156,11 214,19 C244,23 262,28 242,31 C208,35 160,26 118,32 C92,36 74,38 64,33 Z"
-          fill="url(#spruceSnow)"
+          d="M90,22 C132,9 194,8 238,20 C214,25 182,19 152,24 C124,27 104,27 90,22 Z"
+          fill="url(#snowCap)"
         />
         <path
-          d="M528,22 C558,10 642,10 672,22 C652,27 624,22 600,25 C576,22 548,27 528,22 Z"
-          fill="url(#spruceSnow)"
+          d="M446,16 C484,5 540,5 578,16 C552,21 530,17 512,20 C494,17 472,21 446,16 Z"
+          fill="url(#snowCap)"
         />
         <path
-          d="M936,24 C984,12 1046,14 1094,28 C1066,33 1022,25 980,29 C956,31 942,29 936,24 Z"
-          fill="url(#spruceSnow)"
+          d="M786,20 C830,8 892,9 934,22 C914,27 894,25 868,23 C838,19 810,25 786,20 Z"
+          fill="url(#snowCap)"
         />
 
-        {/* Delicate crimson ribbon bows on the three main crests */}
-        {[200, 600, 1000].map((bx, idx) => {
-          const by = idx === 1 ? 26 : 29;
+        {/* Velvet crimson ribbon bows on the three main crests */}
+        {[208, 512, 816].map((bx) => (
+          <g key={bx} transform={`translate(${bx} ${bx === 512 ? 19 : 22})`}>
+            <path d="M0,0 C-11,-9 -17,2 -12,8 C-8,12 -2,5 0,0 Z" fill="#C72525" />
+            <path d="M0,0 C11,-9 17,2 12,8 C8,12 2,5 0,0 Z" fill="#EB3E3E" />
+            <path d="M-2,3 L-8,14 M2,3 L8,14" stroke="#C72525" strokeWidth="3.2" strokeLinecap="round" />
+            <circle cx="0" cy="0" r="3.8" fill="#F5B324" stroke="#991D1D" strokeWidth="1" />
+          </g>
+        ))}
+
+        {/* Glossy miniature ornaments tucked inside the spruce */}
+        {ornaments.map((o, i) => {
+          const url = o.fill === '#E23B3B' ? 'url(#ornRed)' : o.fill === '#2F80ED' ? 'url(#ornBlue)' : 'url(#ornGold)';
           return (
-            <g key={bx} transform={`translate(${bx} ${by})`}>
-              <path d="M0,0 C-10,-8 -16,2 -12,7 C-8,11 -2,4 0,0 Z" fill="#C92828" />
-              <path d="M0,0 C10,-8 16,2 12,7 C8,11 2,4 0,0 Z" fill="#E23B3B" />
-              <path d="M-2,2 L-7,13 M2,2 L7,13" stroke="#C92828" strokeWidth="3.2" strokeLinecap="round" />
-              <circle cx="0" cy="0" r="3.6" fill="#F5B324" stroke="#9E2121" strokeWidth="1" />
+            <g key={i}>
+              <circle cx={o.x} cy={o.y} r={o.r} fill={url} stroke="#FFFFFF" strokeWidth="0.9" strokeOpacity="0.6" />
+              <circle cx={o.x - o.r * 0.34} cy={o.y - o.r * 0.34} r={o.r * 0.32} fill="#FFFFFF" opacity="0.82" />
             </g>
           );
         })}
 
-        {/* Classic glossy mini Christmas ornaments tucked inside the spruce */}
-        {miniBaubles.map((b, i) => (
-          <g key={i}>
-            <circle cx={b.x} cy={b.y} r={b.r} fill={b.c} stroke="#FFFFFF" strokeWidth="0.9" strokeOpacity="0.6" />
-            <circle cx={b.x - b.r * 0.34} cy={b.y - b.r * 0.34} r={b.r * 0.3} fill="#FFFFFF" opacity="0.8" />
-          </g>
+        {/* Warm twinkling fairy light bulbs strung delicately across the pine */}
+        {fairyLights.map((fl, i) => (
+          <circle
+            key={i}
+            cx={fl.x}
+            cy={fl.y}
+            r="3.2"
+            fill={fl.c}
+            className={reducedMotion ? undefined : 'anim-garland'}
+            style={{
+              filter: `drop-shadow(0 0 5px ${fl.c})`,
+              animationDelay: fl.delay,
+              ['--dur' as string]: `${1.8 + (i % 3) * 0.4}s`,
+            }}
+          />
         ))}
 
-        {/* Small red berry clusters */}
-        {[132, 304, 466, 738, 896, 1068].map((rx, i) => {
-          const ry = i % 2 === 0 ? 37 : 40;
-          return (
-            <g key={rx}>
-              <circle cx={rx - 3} cy={ry} r="2.7" fill="#D92D2D" />
-              <circle cx={rx + 3} cy={ry - 1} r="2.6" fill="#B81F1F" />
-              <circle cx={rx} cy={ry + 3.5} r="2.5" fill="#EF4A4A" />
-            </g>
-          );
-        })}
+        {/* Cozy Santa hat perched directly on the right end of the garland */}
+        <g transform="translate(954, -2)">
+          <line x1="36" y1="36" x2="36" y2="52" stroke="#E4F1FF" strokeWidth="1.3" />
+          <circle cx="36" cy="60" r="8.5" fill="url(#ornBlue)" stroke="#FFFFFF" strokeOpacity="0.5" strokeWidth="0.8" />
+          <circle cx="33" cy="57" r="2" fill="#FFFFFF" opacity="0.5" />
+          <path d="M6,28 C12,6 34,2 50,12 C62,19 64,33 62,44 C54,35 46,30 34,28 Z" fill="url(#santaVelvet)" />
+          <path d="M22,9 C32,4 44,6 50,12 C42,13 31,12 22,9 Z" fill="#FFFFFF" opacity="0.9" />
+          <path
+            d="M2,30 C2,24 12,21 26,23 C40,25 49,28 50,34 C51,39 40,41 25,39 C10,37 2,35 2,30 Z"
+            fill="#FFFFFF"
+            stroke="#DCEEFF"
+            strokeWidth="1.3"
+          />
+          <circle cx="62" cy="46" r="7.5" fill="#FFFFFF" stroke="#DCEEFF" strokeWidth="1.3" />
+        </g>
       </g>
     </svg>
   );
 };
-
-/** Left outer hanging baubles framing the header edge cleanly outside buttons */
-const LeftBaublesSvg: React.FC = () => (
-  <svg
-    viewBox="0 0 64 96"
-    className="pointer-events-none select-none absolute -left-[34px] top-1 z-10 hidden h-[86px] w-[58px] sm:block"
-    aria-hidden="true"
-  >
-    <defs>
-      <radialGradient id="baubleRed" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#FF7A7A" />
-        <stop offset="55%" stopColor="#D62828" />
-        <stop offset="100%" stopColor="#7F1414" />
-      </radialGradient>
-      <radialGradient id="baubleGoldRed" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#FFD97D" />
-        <stop offset="50%" stopColor="#D63232" />
-        <stop offset="100%" stopColor="#851717" />
-      </radialGradient>
-    </defs>
-    {/* Red snowflake bauble */}
-    <line x1="20" y1="0" x2="20" y2="30" stroke="#DCEEFF" strokeWidth="1.4" />
-    <rect x="16" y="29" width="8" height="5" rx="1.2" fill="#F5B324" />
-    <circle cx="20" cy="48" r="14.5" fill="url(#baubleRed)" stroke="#FFF9F2" strokeOpacity="0.45" strokeWidth="1" />
-    <path d="M20,40 V56 M12,48 H28 M14.5,42.5 L25.5,53.5 M25.5,42.5 L14.5,53.5" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity="0.88" />
-    <circle cx="14.5" cy="42.5" r="3" fill="#FFFFFF" opacity="0.32" />
-    {/* Lower striped bauble */}
-    <line x1="42" y1="0" x2="42" y2="54" stroke="#DCEEFF" strokeWidth="1.4" />
-    <rect x="38" y="53" width="8" height="5" rx="1.2" fill="#F5B324" />
-    <circle cx="42" cy="71" r="13.5" fill="url(#baubleGoldRed)" stroke="#FFF9F2" strokeOpacity="0.45" strokeWidth="1" />
-    <path d="M30,68 Q42,61 54,68 M30,74 Q42,67 54,74" fill="none" stroke="#F5B324" strokeWidth="2.4" opacity="0.92" />
-    <circle cx="37" cy="65" r="2.8" fill="#FFFFFF" opacity="0.34" />
-  </svg>
-);
-
-/** Right outer Santa hat & blue winter bauble perched neatly on the top-right corner */
-const RightSantaSvg: React.FC = () => (
-  <svg
-    viewBox="0 0 112 110"
-    className="pointer-events-none select-none absolute -right-[34px] -top-[28px] z-30 hidden h-[96px] w-[98px] sm:block"
-    aria-hidden="true"
-  >
-    <defs>
-      <linearGradient id="santaRed" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stopColor="#F04444" />
-        <stop offset="65%" stopColor="#C92222" />
-        <stop offset="100%" stopColor="#861414" />
-      </linearGradient>
-      <radialGradient id="baubleBlue" cx="35%" cy="30%" r="70%">
-        <stop offset="0%" stopColor="#9ED2FF" />
-        <stop offset="55%" stopColor="#2F7CE0" />
-        <stop offset="100%" stopColor="#143D7A" />
-      </radialGradient>
-      <filter id="hatShadow" x="-15%" y="-15%" width="130%" height="140%">
-        <feDropShadow dx="0" dy="5" stdDeviation="3.5" floodColor="#0E1E36" floodOpacity="0.35" />
-      </filter>
-    </defs>
-
-    {/* Hanging glossy blue bauble tucked beneath the brim edge */}
-    <line x1="78" y1="52" x2="78" y2="70" stroke="#DCEEFF" strokeWidth="1.4" />
-    <rect x="74" y="69" width="8" height="4.5" rx="1.2" fill="#E6F2FF" />
-    <circle cx="78" cy="87" r="13.5" fill="url(#baubleBlue)" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1" />
-    <path d="M66,84 Q78,79 90,84 M66,90 Q78,85 90,90" fill="none" stroke="#E6F2FF" strokeWidth="1.8" opacity="0.88" />
-    <circle cx="73" cy="81" r="2.8" fill="#FFFFFF" opacity="0.45" />
-
-    {/* Cozy velvety Santa hat */}
-    <g filter="url(#hatShadow)">
-      <path
-        d="M18,40 C24,14 54,6 76,18 C92,26 96,42 96,56 C86,44 76,40 62,38 Z"
-        fill="url(#santaRed)"
-      />
-      {/* Soft snow dusting on top of hat */}
-      <path
-        d="M36,16 C48,9 64,10 74,17 C64,19 48,18 36,16 Z"
-        fill="#FFFFFF"
-        opacity="0.92"
-      />
-      {/* Fluffy white fur brim */}
-      <path
-        d="M14,42 C14,34 26,31 44,34 C60,36 74,40 76,49 C78,56 64,57 44,54 C24,51 14,49 14,42 Z"
-        fill="#FFFFFF"
-        stroke="#DCEEFF"
-        strokeWidth="1.5"
-      />
-      {/* Soft round white pom-pom */}
-      <circle cx="96" cy="59" r="9.5" fill="#FFFFFF" stroke="#DCEEFF" strokeWidth="1.5" />
-    </g>
-  </svg>
-);
 
 interface HeaderProps {
   state: QuestState;
@@ -265,17 +237,15 @@ export const Header: React.FC<HeaderProps> = ({
   const volumePercent = Math.round((state.settings.volume ?? 0.4) * 100);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-6 sm:px-12 sm:pt-7">
-      <div className="relative mx-auto flex h-[66px] max-w-5xl items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#0F2442]/94 via-[#183868]/94 to-[#0F2442]/94 px-4 shadow-[0_14px_34px_rgba(14,30,54,0.34)] backdrop-blur-md ring-2 ring-[#9CC8F5]/75 sm:px-6">
-        {/* Unified cohesive inline SVG spruce garland perched strictly on the TOP edge */}
-        <SpruceGarlandSvg />
-        <LeftBaublesSvg />
-        <RightSantaSvg />
+    <header className="fixed inset-x-0 top-0 z-50 px-3 pt-5 sm:px-8 sm:pt-7">
+      <div className="relative mx-auto flex h-[64px] max-w-5xl items-center justify-between gap-3 rounded-2xl bg-gradient-to-r from-[#0F2442]/95 via-[#183868]/95 to-[#0F2442]/95 px-3.5 shadow-[0_14px_34px_rgba(14,30,54,0.3)] backdrop-blur-md ring-1 ring-[#9CC8F5]/55 sm:h-[68px] sm:px-6">
+        {/* Seamless plush vector spruce garland perched cleanly on the top rim */}
+        <VectorGarlandSvg reducedMotion={state.settings.motion} />
 
-        {/* Left & Center: Gift (Start) + 6 UNIQUE PNG Cottages route (zero logo clutter!) */}
+        {/* Left & Center: Gift (Start) + 5 UNIQUE PNG Cottages route */}
         <nav
           aria-label="Маршрут: Старт и 5 домиков"
-          className="relative z-10 flex items-center gap-1 overflow-x-auto py-2 sm:gap-1.5 sm:overflow-visible"
+          className="relative z-30 flex items-center gap-1 overflow-x-auto py-1.5 sm:gap-1.5 sm:overflow-visible"
         >
           {state.houses.map((h: HouseProgress, idx: number) => {
             const def = HOUSES.find((item) => item.id === h.id);

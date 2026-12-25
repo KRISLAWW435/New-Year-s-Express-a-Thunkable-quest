@@ -1,18 +1,18 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Award, CheckCircle2, ChevronDown, RotateCcw, Shuffle, Snowflake, Sparkles } from 'lucide-react';
+import { Award, CheckCircle2, ChevronDown, RotateCcw, Snowflake, Sparkles } from 'lucide-react';
 import { soundEngine } from '../audio';
 import {
-  BUTTON_TEXT,
   CARD_PALETTES,
   HOUSES,
-  LABEL_TEXT,
   MEME_FRAMES,
   MEME_STICKERS,
   ROAD_MEMES,
   SCARF_COLORS,
 } from '../data';
 import type { BearPose, HouseProgress, QuestState } from '../types';
+import { FinalPostcardStudio } from './FinalPostcardStudio';
 import { InteractiveSnowman } from './InteractiveSnowman';
+import { IntroQuestGuide } from './IntroQuestGuide';
 import { SlidingBearTrack } from './SlidingBearTrack';
 
 // Transparent cutout PNGs — ZERO white balls, ZERO rectangular seams!
@@ -25,6 +25,7 @@ const PINE_TREE_CUTOUT = './assets/images/pine_tree_cutout.png';
 
 // Full-bleed atmospheric generated backgrounds
 const HERO_VILLAGE_IMG = './src/assets/images/hero_winter_village_1798102611647.jpg';
+const SLOPE_VILLAGE_IMG = './src/assets/images/village_slope_bg_1798102614040.jpg';
 const VOUCHER_BG_IMG = './src/assets/images/voucher_festive_bg_1798102615520.jpg';
 
 interface VillageSceneProps {
@@ -32,15 +33,15 @@ interface VillageSceneProps {
   activeHouseId: number;
   bearPose: BearPose;
   celebratingHouseId: number | null;
-  onStartQuest: (childName: string, recipients: string[]) => void;
+  onStartQuest: (childName: string) => void;
   onOpenHouseModal: (id: number) => void;
   onBearClick: () => void;
   onCollectItem: (id: string, stars: number) => void;
   onPostcardTap: () => string;
   onRestart: () => void;
-  postcardGreeting: string | null;
   onPickScarf: (scarfId: string) => void;
   onOpenMeme: (memeId: string) => void;
+  onScrollToHouse: (houseId: number) => void;
 }
 
 interface SnowBurst {
@@ -103,14 +104,11 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
   onCollectItem,
   onPostcardTap,
   onRestart,
-  postcardGreeting,
   onPickScarf,
   onOpenMeme,
+  onScrollToHouse,
 }) => {
   const [nameInput, setNameInput] = useState(state.childName);
-  const [r1, setR1] = useState(state.recipients[0] ?? '');
-  const [r2, setR2] = useState(state.recipients[1] ?? '');
-  const [r3, setR3] = useState(state.recipients[2] ?? '');
   const [flyingId, setFlyingId] = useState<string | null>(null);
   const [bursts, setBursts] = useState<SnowBurst[]>([]);
   const burstIdRef = useRef(0);
@@ -163,7 +161,6 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
     }, 900);
   };
 
-  const activeRecipients = state.recipients.filter((n) => n.trim().length > 0);
   const displayChild = state.childName.trim() || 'Юный разработчик';
 
   return (
@@ -206,24 +203,24 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
         </div>
       )}
 
-      {/* HERO TOP — melts seamlessly into the snowy mountain road below */}
+      {/* HERO TOP — seamlessly feathered into the snowy slope below (ZERO hard edge!) */}
       <section
         id="station-intro"
-        className="relative flex min-h-[86vh] scroll-mt-36 items-center justify-center px-4 pb-24 pt-36 sm:px-8 sm:pt-40"
+        className="relative flex min-h-[82vh] scroll-mt-36 items-center justify-center px-4 pb-28 pt-36 sm:px-8 sm:pt-40"
       >
         <img
           src={HERO_VILLAGE_IMG}
           alt="Новогодняя заснеженная деревня KIBERONE"
           referrerPolicy="no-referrer"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="mask-fade-bottom pointer-events-none absolute inset-0 h-[112%] w-full object-cover object-center"
         />
-        {/* Tall bottom feather melting hero directly into the snowy hill color #D9ECFF/#EAF4FF */}
+        {/* Soft upper sky veil so dark headline reads crisply against snow & sky */}
         <div
           className="pointer-events-none absolute inset-0"
           aria-hidden="true"
           style={{
             background:
-              'linear-gradient(180deg, rgba(217,236,255,0.45) 0%, rgba(234,244,255,0.22) 55%, #DFEEFF 100%)',
+              'linear-gradient(180deg, rgba(217,236,255,0.42) 0%, rgba(234,244,255,0.16) 44%, rgba(234,244,255,0) 78%)',
           }}
         />
 
@@ -236,70 +233,39 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
               Новогодний <span className="text-[#E23B3B]">экспресс</span>
             </h1>
 
-            <p className="mt-4 max-w-xl rounded-2xl bg-[#FFF9F2]/90 p-4 text-base font-medium leading-relaxed text-[#12294A] shadow-[0_12px_30px_rgba(18,41,74,0.12)] backdrop-blur-sm sm:text-lg">
-              Наша миссия — развезти новогодние поздравления по{' '}
-              <strong>5 заснеженным домикам</strong>! Листай вниз и нажимай на домики: мишка
-              привезёт подарок, а ты соберёшь открытку в Thunkable.
+            <p className="mt-4 max-w-xl rounded-2xl bg-[#FFF9F2]/92 p-4 text-base font-medium leading-relaxed text-[#12294A] shadow-[0_12px_30px_rgba(18,41,74,0.1)] backdrop-blur-sm sm:text-lg">
+              Помоги мишке развезти поздравления по <strong>5 заснеженным домикам</strong> и собери
+              своё первое мобильное приложение-открытку в Thunkable!
             </p>
 
             <form
               onSubmit={(e) => {
                 e.preventDefault();
-                onStartQuest(nameInput.trim(), [r1.trim(), r2.trim(), r3.trim()]);
+                onStartQuest(nameInput.trim());
               }}
-              className="mt-4 max-w-xl rounded-2xl bg-[#FFF9F2]/94 p-4 shadow-[0_16px_38px_rgba(18,41,74,0.16)] backdrop-blur-sm sm:p-5"
+              className="mt-4 flex max-w-xl flex-col gap-3 rounded-2xl bg-[#FFF9F2]/94 p-4 shadow-[0_14px_34px_rgba(18,41,74,0.14)] backdrop-blur-sm sm:flex-row sm:items-end sm:p-5"
             >
-              <div className="grid gap-3 sm:grid-cols-2">
-                <label className="block">
-                  <span className="mb-1 block text-xs font-bold text-[#1B3A6B]">
-                    Твоё имя <span className="font-normal text-slate-500">(необязательно)</span>
-                  </span>
-                  <input
-                    type="text"
-                    value={nameInput}
-                    onChange={(e) => setNameInput(e.target.value)}
-                    placeholder="Например, Максим"
-                    maxLength={28}
-                    className="min-h-[44px] w-full rounded-xl border border-[#9CC8F5] bg-white px-3 text-sm font-medium text-[#12294A] placeholder:text-slate-400 focus:border-[#2F80ED]"
-                  />
-                </label>
-                <div>
-                  <span className="mb-1 block text-xs font-bold text-[#1B3A6B]">
-                    Для кого открытка <span className="font-normal text-slate-500">(до 3 имён)</span>
-                  </span>
-                  <div className="grid grid-cols-3 gap-1.5">
-                    {[
-                      { val: r1, set: setR1, ph: 'Маме' },
-                      { val: r2, set: setR2, ph: 'Папе' },
-                      { val: r3, set: setR3, ph: 'Другу' },
-                    ].map((f, idx) => (
-                      <input
-                        key={idx}
-                        type="text"
-                        value={f.val}
-                        onChange={(e) => f.set(e.target.value)}
-                        placeholder={f.ph}
-                        maxLength={16}
-                        aria-label={`Получатель ${idx + 1}`}
-                        className="min-h-[44px] w-full rounded-xl border border-[#9CC8F5] bg-white px-2 text-xs font-medium text-[#12294A] placeholder:text-slate-400 focus:border-[#2F80ED]"
-                      />
-                    ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap items-center gap-3">
-                <button
-                  type="submit"
-                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-2xl bg-[#E23B3B] px-8 font-display text-base font-black text-[#FFF9F2] shadow-[0_6px_0_#9E2121] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
-                >
-                  <span>{state.cyberons > 0 ? 'Продолжить путь' : 'Поехали!'}</span>
-                  <ChevronDown className="h-5 w-5" />
-                </button>
-                <span className="text-xs font-bold text-[#1B3A6B]">
-                  Нажимай на домики по пути!
+              <label className="block flex-1">
+                <span className="mb-1 block text-xs font-bold text-[#1B3A6B]">
+                  Как тебя зовут? <span className="font-normal text-slate-500">(для открытки и ваучера)</span>
                 </span>
-              </div>
+                <input
+                  type="text"
+                  value={nameInput}
+                  onChange={(e) => setNameInput(e.target.value)}
+                  placeholder="Например, Максим"
+                  maxLength={28}
+                  className="min-h-[48px] w-full rounded-xl border border-[#9CC8F5] bg-white px-3.5 text-sm font-medium text-[#12294A] placeholder:text-slate-400 focus:border-[#2F80ED] focus:outline-none"
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#E23B3B] px-7 font-display text-base font-black text-[#FFF9F2] shadow-[0_5px_0_#9E2121] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer whitespace-nowrap"
+              >
+                <span>{state.cyberons > 0 ? 'Продолжить путь' : 'Поехали!'}</span>
+                <ChevronDown className="h-5 w-5" />
+              </button>
             </form>
           </div>
 
@@ -316,6 +282,24 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Soft continuous snowy hill continuation behind the intro guide (no harsh horizontal seam!) */}
+      <div className="relative w-full">
+        <img
+          src={SLOPE_VILLAGE_IMG}
+          alt=""
+          aria-hidden="true"
+          referrerPolicy="no-referrer"
+          className="mask-fade-vertical pointer-events-none absolute inset-x-0 top-0 h-[920px] w-full object-cover object-top opacity-42"
+        />
+
+        {/* Video-instruction preview with animated bear + 2 websites explanation + live phone demo */}
+        <IntroQuestGuide
+          childName={nameInput}
+          reducedMotion={state.settings.motion}
+          onJumpToStart={() => onScrollToHouse(Math.min(state.currentHouse, HOUSES.length))}
+        />
+      </div>
 
       {/* PROGRESSIVE WINDING SNOWY VILLAGE ROAD — only unlocked stations shown! */}
       <div id="village-road" className="relative mx-auto w-full max-w-6xl px-4 pb-16 pt-10 sm:px-8">
@@ -795,7 +779,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
             </p>
           </div>
 
-          <div className="mt-10 grid items-stretch gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="mt-10 grid items-start gap-6 lg:grid-cols-[0.88fr_1.32fr]">
             {/* Official Voucher */}
             <div
               className={`relative flex flex-col justify-between rounded-3xl p-6 shadow-2xl sm:p-8 ${
@@ -833,7 +817,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
                   )}
                 </p>
 
-                <div className="mt-5 flex flex-wrap items-center gap-4 text-sm font-medium opacity-85">
+                <div className="mt-5 flex flex-wrap items-center gap-3 text-sm font-medium opacity-85">
                   <span>Звёзд: {state.stars}</span>
                   <span aria-hidden="true">·</span>
                   <span>Палитра: {selectedPalette.name}</span>
@@ -888,51 +872,8 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
               )}
             </div>
 
-            {/* Live Postcard Simulator */}
-            <div
-              className="flex flex-col justify-between rounded-3xl p-6 text-center shadow-2xl ring-2"
-              style={{
-                background: selectedPalette.bgGradient,
-                borderColor: selectedPalette.border,
-              }}
-            >
-              <div>
-                <div
-                  className="inline-flex items-center gap-1.5 text-xs font-bold"
-                  style={{ color: selectedPalette.labelText }}
-                >
-                  <Sparkles className="h-4 w-4" />
-                  <span>Твоя рабочая открытка</span>
-                </div>
-                {activeRecipients.length > 0 && (
-                  <p className="mt-1 text-xs font-medium opacity-75" style={{ color: selectedPalette.labelText }}>
-                    Для: {activeRecipients.join(', ')}
-                  </p>
-                )}
-              </div>
-
-              <div className="my-6 flex min-h-[120px] items-center justify-center rounded-2xl bg-black/5 px-4 py-5">
-                <p
-                  className="font-display text-lg font-extrabold leading-snug"
-                  style={{ color: selectedPalette.labelText }}
-                >
-                  {postcardGreeting ?? LABEL_TEXT}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => onPostcardTap()}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 font-display text-sm font-extrabold shadow cursor-pointer"
-                style={{
-                  backgroundColor: selectedPalette.buttonBg,
-                  color: selectedPalette.buttonText,
-                }}
-              >
-                <Shuffle className="h-4 w-4" />
-                <span>{BUTTON_TEXT}</span>
-              </button>
-            </div>
+            {/* Interactive Final Postcard Builder, Fullscreen View & PNG Download */}
+            <FinalPostcardStudio state={state} onPostcardTap={onPostcardTap} />
           </div>
         </div>
       </section>

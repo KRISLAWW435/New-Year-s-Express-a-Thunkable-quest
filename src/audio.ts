@@ -7,6 +7,7 @@ class SoundEngine {
   private enabled = true;
   private volume = 0.4; // Default 40% volume
   private bgm: HTMLAudioElement | null = null;
+  private bgmSuspended = false;
   private gestureAttached = false;
 
   public setEnabled(val: boolean): void {
@@ -17,6 +18,11 @@ class SoundEngine {
   public setVolume(vol: number): void {
     const clamped = Math.max(0, Math.min(1, vol));
     this.volume = clamped;
+    this.syncBgm();
+  }
+
+  public setBgmSuspended(suspended: boolean): void {
+    this.bgmSuspended = suspended;
     this.syncBgm();
   }
 
@@ -59,9 +65,9 @@ class SoundEngine {
   private syncBgm(): void {
     const bgm = this.ensureBgmElement();
     if (!bgm) return;
-    bgm.volume = this.enabled ? this.volume : 0;
+    bgm.volume = this.enabled && !this.bgmSuspended ? this.volume : 0;
 
-    if (!this.enabled || this.volume <= 0) {
+    if (!this.enabled || this.volume <= 0 || this.bgmSuspended) {
       if (!bgm.paused) bgm.pause();
       return;
     }

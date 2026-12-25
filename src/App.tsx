@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Check, Gift, HelpCircle, Smile, X } from 'lucide-react';
+import { Gift, Smile, X } from 'lucide-react';
 import { soundEngine } from './audio';
 import { BackgroundGiftsModal } from './components/BackgroundGiftsModal';
 import { Header } from './components/Header';
@@ -34,7 +34,6 @@ export default function App() {
     caption: string;
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
-  const [postcardGreeting, setPostcardGreeting] = useState<string | null>(null);
   const [bgGiftsOpen, setBgGiftsOpen] = useState(false);
   const [activeMemeId, setActiveMemeId] = useState<string | null>(null);
 
@@ -136,19 +135,20 @@ export default function App() {
   );
 
   const handleStartQuest = useCallback(
-    (childName: string, recipients: string[]) => {
+    (childName: string) => {
       soundEngine.playSled();
+      const firstTime = !state.introDone && state.cyberons === 0;
       setState((prev) => ({
         ...prev,
         introDone: true,
         childName,
-        recipients,
+        recipients: [],
       }));
       const target = Math.min(state.currentHouse, HOUSES.length);
       setActiveHouseId(target);
-      scrollToElement(`house-${target}`);
+      scrollToElement(firstTime ? 'quest-preview' : `house-${target}`);
     },
-    [scrollToElement, state.currentHouse]
+    [scrollToElement, state.currentHouse, state.cyberons, state.introDone]
   );
 
   const handleCopy = useCallback(
@@ -343,7 +343,6 @@ export default function App() {
     soundEngine.playPop();
     const pool = state.loadedGreetings.length >= 3 ? state.loadedGreetings : VERBATIM_GREETINGS;
     const chosen = pool[Math.floor(Math.random() * pool.length)];
-    setPostcardGreeting(chosen);
     setState((prev) => ({ ...prev, postcardTaps: prev.postcardTaps + 1 }));
     return chosen;
   }, [state.loadedGreetings]);
@@ -449,15 +448,12 @@ export default function App() {
     setLastReward(null);
     setFoundTargets([]);
     setOrderSelection([]);
-    setPostcardGreeting(null);
     setBgGiftsOpen(false);
     setActiveMemeId(null);
     setBearPose('wave');
     scrollToElement('station-intro');
     showToast('Путь начат заново!');
   }, [scrollToElement, showToast]);
-
-  const currentUnlockedId = Math.min(state.currentHouse, HOUSES.length);
 
   return (
     <div className="min-h-screen bg-[#D9ECFF] text-[#12294A]">
@@ -512,33 +508,11 @@ export default function App() {
           onCollectItem={handleCollectItem}
           onPostcardTap={handlePostcardTap}
           onRestart={handleRestart}
-          postcardGreeting={postcardGreeting}
           onPickScarf={handlePickScarf}
           onOpenMeme={handleOpenMeme}
+          onScrollToHouse={(id) => scrollToElement(`house-${id}`)}
         />
       </main>
-
-      {/* MINIMAL floating bottom action pills (NO ugly dark bottom dock panel!) */}
-      {!taskModalOpen && !activeMemeId && !bgGiftsOpen && (
-        <div className="fixed bottom-5 right-5 z-40 flex flex-wrap items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={handleNeedHint}
-            className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#F5B324] px-5 font-display text-sm font-black text-[#12294A] shadow-[0_6px_22px_rgba(14,30,54,0.34)] transition-transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-          >
-            <HelpCircle className="h-5 w-5" />
-            <span>Подсказка от мишки</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => openHouseModal(currentUnlockedId, 'task')}
-            className="inline-flex min-h-[50px] items-center gap-2 rounded-full bg-[#34A853] px-6 font-display text-sm font-black text-white shadow-[0_6px_22px_rgba(14,30,54,0.34)] transition-transform hover:-translate-y-0.5 active:translate-y-0 cursor-pointer"
-          >
-            <Check className="h-5 w-5" />
-            <span>Я сделал(а)!</span>
-          </button>
-        </div>
-      )}
 
       {/* Foreground Interactive Task Window (cottage softly blurred behind!) */}
       {taskModalOpen && (
