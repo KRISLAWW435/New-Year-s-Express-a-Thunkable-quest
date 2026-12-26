@@ -60,6 +60,16 @@ html.reduced-motion {
   cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M30 5L12 27h8L9 46h42L40 27h8L30 5z' fill='%232E7D5B' stroke='%23FFF9F2' stroke-width='4.5' stroke-linejoin='round'/%3E%3Ccircle cx='30' cy='8.5' r='5.5' fill='%23F5B324' stroke='%23FFF9F2' stroke-width='2'/%3E%3Ccircle cx='24' cy='31' r='3.4' fill='%23E23B3B'/%3E%3Ccircle cx='35' cy='37' r='3.4' fill='%23F5B324'/%3E%3Ccircle cx='22' cy='41' r='2.8' fill='%239CC8F5'/%3E%3Crect x='26' y='46' width='8' height='8' rx='2' fill='%238A5326' stroke='%23FFF9F2' stroke-width='2'/%3E%3C/svg%3E") 30 5, auto;
 }
 
+/* Replace default pointer hand cursor completely with festive red mitten cursor */
+button:not(:disabled),
+a[href],
+[role="button"]:not([aria-disabled="true"]),
+.cursor-pointer,
+input[type="range"],
+select {
+  cursor: url("data:image/png;base64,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") 10 3, pointer !important;
+}
+
 /* Crisp thin white sticker outline for transparent cutout PNG characters */
 .bear-sticker {
   filter:
@@ -594,7 +604,47 @@ html.reduced-motion .anim-monitor-in {
 html.reduced-motion .anim-bear-ride,
 html.reduced-motion .anim-bear-bob,
 html.reduced-motion .anim-block-snap,
-html.reduced-motion .anim-scene-enter {
+html.reduced-motion .anim-scene-enter,
+html.reduced-motion .anim-mitten-point,
+html.reduced-motion .anim-mitten-spotlight {
   animation: none !important;
   opacity: 1 !important;
+}
+
+/* Mitten Helper animated pointer & target spotlight */
+@keyframes mittenPointBob {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(-6deg) scale(1);
+  }
+  45% {
+    transform: translate3d(-10px, -12px, 0) rotate(-14deg) scale(1.08);
+  }
+  75% {
+    transform: translate3d(-4px, -5px, 0) rotate(-8deg) scale(1.03);
+  }
+}
+
+@keyframes mittenSpotlightPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(245, 179, 36, 0.92), 0 0 28px 8px rgba(226, 59, 59, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(245, 179, 36, 0.55), 0 0 42px 14px rgba(47, 128, 237, 0.65);
+  }
+}
+
+.anim-mitten-point {
+  animation: mittenPointBob 1.35s ease-in-out infinite;
+  will-change: transform;
+}
+
+.anim-mitten-spotlight {
+  animation: mittenSpotlightPulse 1.5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-mitten-point,
+  .anim-mitten-spotlight {
+    animation: none !important;
+  }
 }

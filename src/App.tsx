@@ -4,10 +4,20 @@ import { soundEngine } from './audio';
 import { BackgroundGiftsModal } from './components/BackgroundGiftsModal';
 import { Header } from './components/Header';
 import { MemePostcardModal } from './components/MemePostcardModal';
+import { MittenHelper } from './components/MittenHelper';
 import { TaskModal } from './components/TaskModal';
 import { SCREENSHOT_TITLES, ThunkableVisual } from './components/ThunkableVisual';
 import { VillageScene } from './components/VillageScene';
-import { HOUSES, ROAD_MEMES, SCARF_COLORS, VERBATIM_GREETINGS } from './data';
+import {
+  getMemeForHouse,
+  getUnlockedMemesForState,
+  HOUSES,
+  MEME_STATION_HOUSE_IDS,
+  pickRandomButtonBgOrder,
+  pickRandomGrandmaBgIds,
+  SCARF_COLORS,
+  VERBATIM_GREETINGS,
+} from './data';
 import { clearQuestState, copyToClipboard, loadQuestState, saveQuestState } from './storage';
 import type { BearPose, MemeStyleConfig, MonitorMode, QuestState, ScreenshotId } from './types';
 
@@ -393,6 +403,22 @@ export default function App() {
     }));
   }, []);
 
+  const handleShuffleGrandmaBgs = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      grandmaBgIds: pickRandomGrandmaBgIds(),
+    }));
+    showToast('Показали другие случайные фоны!');
+  }, [showToast]);
+
+  const handleShuffleButtonBgs = useCallback(() => {
+    setState((prev) => ({
+      ...prev,
+      buttonBgOrder: pickRandomButtonBgOrder(),
+    }));
+    showToast('Подобрали новые случайные фоны для кнопки!');
+  }, [showToast]);
+
   const handleGoNext = useCallback(() => {
     soundEngine.playSled();
     setTaskModalOpen(false);
@@ -401,7 +427,7 @@ export default function App() {
       return;
     }
     const nextId = activeHouse.id + 1;
-    const roadMeme = ROAD_MEMES.find((m) => m.houseId === activeHouse.id);
+    const roadMeme = getMemeForHouse(state, activeHouse.id);
     setActiveHouseId(nextId);
     setMonitorMode('task');
     setHintLevel(0);
@@ -410,20 +436,18 @@ export default function App() {
       activeHouse.id === 1
         ? 'Ура! Впереди первый заснеженный домик!'
         : activeHouse.id === 4
-          ? 'Бабушка подарила тебе 4 фона для открытки!'
+          ? 'Бабушка подарила тебе 4 случайных фона для открытки!'
           : roadMeme
-            ? `Едем к домику №${nextId - 1}! По дороге тебя ждёт открытка-мем!`
+            ? `Едем к домику №${nextId - 1}! На дороге ждёт конверт со снежинкой — открой, если хочешь!`
             : `Едем к домику №${nextId - 1}!`
     );
     window.setTimeout(() => {
       scrollToElement(`house-${nextId}`);
       if (activeHouse.id === 4) {
         setBgGiftsOpen(true);
-      } else if (roadMeme) {
-        window.setTimeout(() => handleOpenMeme(roadMeme.id), 380);
       }
     }, 120);
-  }, [activeHouse.id, handleOpenMeme, scrollToElement, showToast]);
+  }, [activeHouse.id, scrollToElement, showToast, state]);
 
   const handlePickScarf = useCallback(
     (scarfId: string) => {
@@ -549,6 +573,8 @@ export default function App() {
           onToggleGreeting={handleToggleGreeting}
           onSelectPalette={handleSelectPalette}
           onPostcardTap={handlePostcardTap}
+          onShuffleGrandmaBgs={handleShuffleGrandmaBgs}
+          onShuffleButtonBgs={handleShuffleButtonBgs}
           onCompleteHouse={() => completeHouse(activeHouse.id)}
           onGoNext={handleGoNext}
           onZoomRealImage={(img) => {
@@ -562,71 +588,86 @@ export default function App() {
         />
       )}
 
-      {/* Scheme Zoom Lightbox */}
+      {/* Fullscreen Scheme Zoom Lightbox */}
       {zoomShot && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0E1E36]/82 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex flex-col bg-[#0B172B]/96 p-3 text-[#FFF9F2] backdrop-blur-sm sm:p-5"
           onClick={() => setZoomShot(null)}
           role="dialog"
           aria-modal="true"
           aria-label={SCREENSHOT_TITLES[zoomShot]}
         >
           <div
-            className="w-full max-w-2xl rounded-2xl border-2 border-[#9CC8F5] bg-[#FFF9F2] p-5 text-[#12294A] shadow-2xl"
+            className="mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between gap-3 pb-3"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-display text-lg font-black">{SCREENSHOT_TITLES[zoomShot]}</h3>
-              <button
-                type="button"
-                onClick={() => setZoomShot(null)}
-                aria-label="Закрыть схему"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#12294A] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="h-[280px] sm:h-[320px]">
+            <h3 className="font-display text-lg font-black sm:text-2xl">{SCREENSHOT_TITLES[zoomShot]}</h3>
+            <button
+              type="button"
+              onClick={() => setZoomShot(null)}
+              aria-label="Закрыть схему"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white/15 px-4 font-display text-sm font-black text-white transition-colors hover:bg-[#E23B3B] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+              <span>Закрыть</span>
+            </button>
+          </div>
+          <div
+            className="mx-auto flex min-h-0 w-full max-w-6xl flex-1 items-center justify-center rounded-2xl bg-[#FFF9F2] p-4 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="h-full w-full">
               <ThunkableVisual id={zoomShot} highlight paletteId={state.palette} />
             </div>
           </div>
         </div>
       )}
 
-      {/* Real PNG/JPG Screenshot Zoom Lightbox */}
+      {/* Fullscreen Real PNG/JPG Screenshot Zoom Lightbox */}
       {zoomRealImg && (
         <div
-          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0E1E36]/84 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-[90] flex flex-col bg-[#0B172B]/96 p-3 text-[#FFF9F2] backdrop-blur-sm sm:p-5"
           onClick={() => setZoomRealImg(null)}
           role="dialog"
           aria-modal="true"
           aria-label={zoomRealImg.label}
         >
           <div
-            className="w-full max-w-3xl rounded-2xl border-2 border-[#9CC8F5] bg-[#FFF9F2] p-5 text-[#12294A] shadow-2xl"
+            className="flex w-full shrink-0 items-center justify-between gap-3 pb-2.5 sm:px-2"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="mb-3 flex items-center justify-between gap-2">
-              <h3 className="font-display text-lg font-black">{zoomRealImg.label}</h3>
-              <button
-                type="button"
-                onClick={() => setZoomRealImg(null)}
-                aria-label="Закрыть скриншот"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#12294A] cursor-pointer"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
+            <h3 className="truncate font-display text-lg font-black sm:text-2xl">
+              {zoomRealImg.label}
+            </h3>
+            <button
+              type="button"
+              onClick={() => setZoomRealImg(null)}
+              aria-label="Закрыть скриншот"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-white/15 px-4 font-display text-sm font-black text-white transition-colors hover:bg-[#E23B3B] cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+              <span>Закрыть</span>
+            </button>
+          </div>
+          <div
+            className="flex min-h-0 w-full flex-1 items-center justify-center"
+            onClick={(e) => e.stopPropagation()}
+          >
             <img
               src={zoomRealImg.url}
               alt={zoomRealImg.caption}
               referrerPolicy="no-referrer"
-              className="max-h-[70vh] w-full rounded-xl border border-[#9CC8F5] bg-white object-contain"
+              className="h-full w-full rounded-xl bg-white/5 object-contain"
             />
-            <p className="mt-3 text-center text-sm font-semibold text-[#1B3A6B]">
+          </div>
+          {zoomRealImg.caption && (
+            <p
+              className="mx-auto max-w-4xl shrink-0 pt-2.5 text-center text-sm font-bold text-[#EAF4FF] sm:text-base"
+              onClick={(e) => e.stopPropagation()}
+            >
               {zoomRealImg.caption}
             </p>
-          </div>
+          )}
         </div>
       )}
 
@@ -634,19 +675,19 @@ export default function App() {
       {!taskModalOpen && !bgGiftsOpen && !activeMemeId && (
         <div className="fixed bottom-5 left-5 z-40 flex flex-wrap items-center gap-2.5">
           {(() => {
-            const unlockedMemes = ROAD_MEMES.filter(
-              (m) => state.houses.find((h) => h.id === m.houseId)?.passed
-            );
+            const unlockedMemes = getUnlockedMemesForState(state);
             if (unlockedMemes.length === 0) return null;
-            const latestMeme = unlockedMemes[unlockedMemes.length - 1];
+            const latestEntry = unlockedMemes[unlockedMemes.length - 1];
             return (
               <button
                 type="button"
-                onClick={() => handleOpenMeme(latestMeme.id)}
+                onClick={() => handleOpenMeme(latestEntry.meme.id)}
                 className="inline-flex min-h-[50px] items-center gap-2 rounded-2xl border-2 border-[#FFF9F2] bg-[#2F80ED] px-4 font-display text-sm font-black text-white shadow-[0_6px_0_#1A56B0,0_12px_28px_rgba(18,41,74,0.28)] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer sm:px-5"
               >
                 <Smile className="h-5 w-5 text-[#FFF3D6]" />
-                <span>Открытки-мемы ({unlockedMemes.length}/{ROAD_MEMES.length})</span>
+                <span>
+                  Конверты-мемы ({unlockedMemes.length}/{MEME_STATION_HOUSE_IDS.length})
+                </span>
               </button>
             );
           })()}
@@ -670,12 +711,9 @@ export default function App() {
       {/* Grandma's 4 downloadable New Year card backgrounds modal */}
       {bgGiftsOpen && (
         <BackgroundGiftsModal
-          onClose={() => {
-            setBgGiftsOpen(false);
-            if (!(state.viewedMemes ?? []).includes('meme-keyboard-meow')) {
-              window.setTimeout(() => handleOpenMeme('meme-keyboard-meow'), 180);
-            }
-          }}
+          state={state}
+          onShuffleBackgrounds={handleShuffleGrandmaBgs}
+          onClose={() => setBgGiftsOpen(false)}
         />
       )}
 
@@ -688,6 +726,13 @@ export default function App() {
           onClose={() => setActiveMemeId(null)}
         />
       )}
+
+      {/* Idle 5s Mitten Helper ONLY on the village road/map (never inside tasks/modals) */}
+      <MittenHelper
+        enabled={!taskModalOpen && !bgGiftsOpen && !activeMemeId && !zoomShot && !zoomRealImg}
+        reducedMotion={state.settings.motion}
+        watchKey={`${activeHouseId}-${taskModalOpen}-${monitorMode}-${state.currentHouse}-${bgGiftsOpen}-${Boolean(activeMemeId)}`}
+      />
     </div>
   );
 }

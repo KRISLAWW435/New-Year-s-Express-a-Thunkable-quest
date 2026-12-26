@@ -7,6 +7,7 @@ const HOUSE_LIT_ICON = './assets/images/house_lit_cutout.png';
 const HOUSE_DARK_ICON = './assets/images/house_dark_cutout.png';
 const STAR_ICON = './assets/images/star_cutout.png';
 const GIFT_ICON = './assets/images/gift_cutout.png';
+const HEADER_ICE_PATTERN = './assets/aistudio/Ice_patterns_on_glass_0dd9fbf8_2K_e206eff5.png';
 
 /**
  * Glossy different Christmas baubles hanging clearly BELOW the left edge
@@ -131,17 +132,24 @@ export const Header: React.FC<HeaderProps> = ({
         <LeftHangingBaublesSvg />
         <RightHangingBaublesSvg />
 
-        {/* Apple-style frosted ice / liquid-glass bar */}
-        <div className="relative z-20 flex h-[68px] items-center justify-between gap-2 rounded-[24px] border border-white/75 bg-gradient-to-b from-white/62 via-white/38 to-[#E6F3FF]/32 px-3 shadow-[0_12px_36px_rgba(18,41,74,0.12),inset_0_1px_0_rgba(255,255,255,0.95),inset_0_-1px_0_rgba(255,255,255,0.45)] backdrop-blur-2xl backdrop-saturate-150 sm:grid sm:h-[72px] sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:px-5">
-          {/* Crisp top glass specular sheen line */}
-          <span
+        {/* Clearer transparent glass bar with stretched frost pattern image layered beneath controls */}
+        <div className="relative z-20 flex h-[68px] items-center justify-between gap-2 rounded-[24px] border border-white/45 bg-gradient-to-b from-white/15 via-white/8 to-[#CFE6FF]/6 px-3 shadow-[0_12px_32px_rgba(18,41,74,0.12),inset_0_1px_1px_rgba(255,255,255,0.7)] backdrop-blur-[5px] sm:grid sm:h-[72px] sm:grid-cols-[1fr_auto_1fr] sm:gap-3 sm:px-5">
+          {/* Stretched frost pattern image layered BELOW all header icons, counters, houses, and buttons */}
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-5 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent opacity-95"
-          />
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden rounded-[24px]"
+          >
+            <img
+              src={HEADER_ICE_PATTERN}
+              alt=""
+              referrerPolicy="no-referrer"
+              className="h-full w-full scale-x-[1.06] scale-y-[1.14] select-none object-fill opacity-[0.68]"
+            />
+          </div>
 
           {/* LEFT ZONE (desktop): Counters */}
-          <div className="hidden items-center sm:flex">
-            <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/65 bg-white/46 px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] backdrop-blur-md">
+          <div className="relative z-10 hidden items-center sm:flex">
+            <div className="inline-flex items-center gap-2.5 rounded-2xl border border-white/55 bg-white/36 px-3 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-sm">
               <div
                 className="inline-flex items-center gap-1.5 font-display text-sm font-black text-[#12294A] tabular-nums"
                 title="Кибероны за дома"
@@ -175,7 +183,7 @@ export const Header: React.FC<HeaderProps> = ({
           {/* CENTER ZONE: Gift (Start) + 5 Houses */}
           <nav
             aria-label="Маршрут: Старт и 5 домиков"
-            className="flex items-center justify-center gap-1 overflow-x-auto py-1 sm:gap-2 sm:overflow-visible"
+            className="relative z-10 flex items-center justify-center gap-1 overflow-x-auto py-1 sm:gap-2 sm:overflow-visible"
           >
             {state.houses.map((h: HouseProgress, idx: number) => {
               const def = HOUSES.find((item) => item.id === h.id);
@@ -203,15 +211,16 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                   <button
                     type="button"
+                    data-mitten-target={h.status === 'current' ? 'header-current-house' : undefined}
                     onClick={() => onHouseClick(h.id)}
                     title={label}
                     aria-label={label}
                     className={`group relative flex h-12 min-w-[44px] shrink-0 items-center justify-center rounded-2xl px-1 transition-all hover:-translate-y-0.5 cursor-pointer sm:h-[52px] sm:min-w-[52px] ${
                       isSelected
-                        ? 'bg-white/84 ring-2 ring-[#F5B324]/85 shadow-[0_4px_14px_rgba(18,41,74,0.12),inset_0_1px_0_#FFFFFF]'
+                        ? 'bg-white/75 ring-2 ring-[#F5B324]/85 shadow-[0_4px_14px_rgba(18,41,74,0.12),inset_0_1px_0_#FFFFFF]'
                         : h.status === 'done'
-                          ? 'bg-[#E6F8EC]/78 ring-1 ring-[#34A853]/65 shadow-sm'
-                          : 'bg-white/44 ring-1 ring-white/65 hover:bg-white/72'
+                          ? 'bg-[#E6F8EC]/68 ring-1 ring-[#34A853]/65 shadow-sm'
+                          : 'bg-white/34 ring-1 ring-white/55 hover:bg-white/60'
                     }`}
                   >
                     <img
@@ -248,9 +257,9 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
 
           {/* RIGHT ZONE: Compact counters (mobile) + Sound, Volume & Reset */}
-          <div className="relative flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
+          <div className="relative z-20 flex shrink-0 items-center justify-end gap-1.5 sm:gap-2">
             {/* Mobile-only compact score */}
-            <div className="inline-flex items-center gap-1 rounded-xl border border-white/65 bg-white/48 px-2 py-1 text-xs font-black text-[#12294A] tabular-nums sm:hidden">
+            <div className="inline-flex items-center gap-1 rounded-xl border border-white/55 bg-white/38 px-2 py-1 text-xs font-black text-[#12294A] tabular-nums sm:hidden">
               <img
                 src={GIFT_ICON}
                 alt=""
@@ -272,10 +281,10 @@ export const Header: React.FC<HeaderProps> = ({
                     ? `Звук и музыка вкл (${volumePercent}%)`
                     : 'Звук выключен'
                 }
-                className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors backdrop-blur-md cursor-pointer ${
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors backdrop-blur-sm cursor-pointer ${
                   state.settings.sound
-                    ? 'border-white/70 bg-white/50 text-[#12294A] hover:bg-white/80'
-                    : 'border-white/55 bg-white/34 text-[#5B7394] hover:bg-white/65'
+                    ? 'border-white/55 bg-white/38 text-[#12294A] hover:bg-white/65'
+                    : 'border-white/45 bg-white/26 text-[#5B7394] hover:bg-white/55'
                 }`}
               >
                 {state.settings.sound ? (
@@ -290,7 +299,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setShowVolume((v) => !v)}
                 aria-label="Громкость музыки"
                 title="Настроить громкость музыки"
-                className="hidden h-10 items-center gap-1 rounded-xl border border-white/70 bg-white/50 px-2.5 text-xs font-black text-[#12294A] backdrop-blur-md transition-colors hover:bg-white/80 cursor-pointer sm:inline-flex"
+                className="hidden h-10 items-center gap-1 rounded-xl border border-white/55 bg-white/38 px-2.5 text-xs font-black text-[#12294A] backdrop-blur-sm transition-colors hover:bg-white/65 cursor-pointer sm:inline-flex"
               >
                 <Music className="h-3.5 w-3.5 text-[#E28A00]" />
                 <span className="tabular-nums">
@@ -329,12 +338,12 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setConfirmReset(true)}
                 aria-label="Начать заново"
                 title="Начать заново"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/70 bg-white/50 text-[#35547E] backdrop-blur-md transition-colors hover:border-[#F5B5B5] hover:bg-[#FFE9E9]/90 hover:text-[#E23B3B] cursor-pointer"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/55 bg-white/38 text-[#35547E] backdrop-blur-sm transition-colors hover:border-[#F5B5B5] hover:bg-[#FFE9E9]/85 hover:text-[#E23B3B] cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
             ) : (
-              <div className="flex items-center gap-1 rounded-xl border border-white/85 bg-white/90 p-1 shadow">
+              <div className="relative z-40 flex items-center gap-1 rounded-xl border border-white/85 bg-white/90 p-1 shadow">
                 <button
                   type="button"
                   onClick={() => {

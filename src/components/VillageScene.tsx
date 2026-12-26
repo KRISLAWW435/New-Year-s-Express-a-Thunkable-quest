@@ -3,10 +3,9 @@ import { Award, CheckCircle2, ChevronDown, RotateCcw, Snowflake, Sparkles } from
 import { soundEngine } from '../audio';
 import {
   CARD_PALETTES,
+  getMemeForHouse,
   HOUSES,
-  MEME_FRAMES,
-  MEME_STICKERS,
-  ROAD_MEMES,
+  MEME_STATION_HOUSE_IDS,
   SCARF_COLORS,
 } from '../data';
 import type { BearPose, HouseProgress, QuestState } from '../types';
@@ -261,6 +260,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
 
               <button
                 type="submit"
+                data-mitten-target="hero-start-btn"
                 className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#E23B3B] px-7 font-display text-base font-black text-[#FFF9F2] shadow-[0_5px_0_#9E2121] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer whitespace-nowrap"
               >
                 <span>{state.cyberons > 0 ? 'Продолжить путь' : 'Поехали!'}</span>
@@ -491,6 +491,7 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
                 {/* House 1 = Big interactive Gift Sack ("Нажми на подарок!"), Houses 2–7 = Transparent PNG Cottages */}
                 <button
                   type="button"
+                  data-mitten-target={prog.status === 'current' ? 'current-house-btn' : undefined}
                   onClick={() => onOpenHouseModal(house.id)}
                   className="group relative flex w-full max-w-[430px] cursor-pointer flex-col items-center text-center focus-visible:rounded-3xl"
                   aria-label={`Открыть задание №${house.id}: ${house.resident}`}
@@ -610,71 +611,62 @@ export const VillageScene: React.FC<VillageSceneProps> = ({
                   </span>
                 </button>
 
-                {/* Unlocked festive cat meme postcard resting along the snowy trail! */}
+                {/* Sealed festive envelope postcard along the snowy trail (only snowflake seal, zero text!) */}
                 {(() => {
-                  const roadMeme = ROAD_MEMES.find((m) => m.houseId === house.id);
+                  const roadMeme = getMemeForHouse(state, house.id);
                   if (!roadMeme || prog.status !== 'done') return null;
-                  const mStyle = state.memeStyles?.[roadMeme.id];
-                  const mFrame =
-                    MEME_FRAMES.find((f) => f.id === mStyle?.frameId) ??
-                    MEME_FRAMES[roadMeme.number % MEME_FRAMES.length];
-                  const mSticker =
-                    MEME_STICKERS.find((s) => s.id === mStyle?.stickerId) ??
-                    MEME_STICKERS[roadMeme.number % MEME_STICKERS.length];
+                  const stationIdx =
+                    MEME_STATION_HOUSE_IDS.indexOf(
+                      house.id as (typeof MEME_STATION_HOUSE_IDS)[number]
+                    ) + 1;
                   const isNew = !(state.viewedMemes ?? []).includes(roadMeme.id);
 
                   return (
                     <button
                       type="button"
                       onClick={() => onOpenMeme(roadMeme.id)}
-                      aria-label={`Открыть открытку-мем: ${roadMeme.title}`}
-                      className={`group/meme relative z-20 mt-8 flex w-full max-w-[300px] items-center gap-3.5 rounded-[24px] p-3 text-left shadow-[0_16px_34px_rgba(18,41,74,0.22)] transition-transform hover:-translate-y-1 hover:rotate-0 cursor-pointer lg:mt-0 lg:w-[270px] ${
+                      aria-label={`Открыть конверт #${stationIdx}`}
+                      className={`group/meme relative z-20 mt-8 w-[216px] rounded-[22px] p-[5px] shadow-[0_18px_36px_rgba(18,41,74,0.24)] transition-transform hover:-translate-y-1.5 hover:scale-105 hover:rotate-0 cursor-pointer lg:mt-0 lg:w-[228px] ${
                         isLeft
-                          ? 'lg:ml-auto lg:mr-[4%] lg:rotate-2'
-                          : 'lg:ml-[4%] lg:mr-auto lg:-rotate-2'
+                          ? 'lg:ml-auto lg:mr-[5%] lg:rotate-3'
+                          : 'lg:ml-[5%] lg:mr-auto lg:-rotate-3'
                       }`}
                       style={{
-                        background: mFrame.outerBg,
-                        border: `4px solid ${mFrame.borderColor}`,
+                        background:
+                          'repeating-linear-gradient(135deg, #E23B3B 0 10px, #FFFDF9 10px 20px, #2E7D5B 20px 30px, #FFFDF9 30px 40px)',
                       }}
                     >
-                      <span
-                        className="absolute -right-2.5 -top-3 flex h-9 w-9 items-center justify-center rounded-full text-lg shadow-md"
-                        style={{
-                          backgroundColor: mFrame.accentBg,
-                          color: mFrame.accentText,
-                        }}
-                        aria-hidden="true"
-                      >
-                        {mSticker.emoji}
-                      </span>
+                      <div className="relative aspect-[1.52/1] w-full overflow-hidden rounded-[17px] bg-gradient-to-b from-[#FFFDF8] via-[#FFF6E5] to-[#F3E4CA]">
+                        {/* Subtle bottom envelope pocket fold seams */}
+                        <svg
+                          viewBox="0 0 240 158"
+                          preserveAspectRatio="none"
+                          className="pointer-events-none absolute inset-0 h-full w-full"
+                          aria-hidden="true"
+                        >
+                          <path
+                            d="M0,158 L108,82 L132,82 L240,158"
+                            fill="none"
+                            stroke="#DFC69B"
+                            strokeWidth="2"
+                          />
+                          <path
+                            d="M0,0 L120,88 L240,0 Z"
+                            fill="#F7EAD1"
+                            stroke="#DEC497"
+                            strokeWidth="2.2"
+                          />
+                        </svg>
 
-                      <img
-                        src={roadMeme.imageUrl}
-                        alt={roadMeme.title}
-                        referrerPolicy="no-referrer"
-                        className="h-20 w-16 shrink-0 rounded-xl border-2 border-white object-cover shadow transition-transform duration-200 group-hover/meme:scale-105"
-                      />
-
-                      <div className="min-w-0 flex-1">
-                        <div
-                          className="text-[11px] font-black opacity-85"
-                          style={{ color: mFrame.textColor }}
+                        {/* Centered snowflake wax seal — ONLY snowflake seal on the envelope */}
+                        <span
+                          aria-hidden="true"
+                          className={`absolute left-1/2 top-[54%] z-10 flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[3px] border-[#FFF9F2] bg-gradient-to-b from-[#E23B3B] to-[#9E1C1C] shadow-[0_8px_18px_rgba(14,30,54,0.34)] transition-transform group-hover/meme:scale-110 ${
+                            isNew && !state.settings.motion ? 'anim-float' : ''
+                          }`}
                         >
-                          {isNew ? '✨ Новая открытка-мем!' : `Открытка-мем #${roadMeme.number}`}
-                        </div>
-                        <div
-                          className="mt-0.5 truncate font-display text-base font-black leading-tight"
-                          style={{ color: mFrame.textColor }}
-                        >
-                          {roadMeme.title}
-                        </div>
-                        <div
-                          className="mt-1 inline-flex items-center gap-1 text-xs font-extrabold underline decoration-2 underline-offset-2"
-                          style={{ color: mFrame.textColor }}
-                        >
-                          <span>Открыть и украсить</span>
-                        </div>
+                          <Snowflake className="h-7 w-7 text-[#FFF9F2]" strokeWidth={2.3} />
+                        </span>
                       </div>
                     </button>
                   );

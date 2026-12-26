@@ -132,8 +132,10 @@ export interface HouseDefinition {
     copyLabel?: string;
     copyValue?: string;
     infoNote?: string;
+    resultPreview?: { url: string; label: string };
     showGreetingBuilder?: boolean;
     showButtonBackgrounds?: boolean;
+    showGrandmaBackgrounds?: boolean;
   }[];
   showGreetingBuilder?: boolean;
   greetingTemplates?: string[];
@@ -149,12 +151,14 @@ export interface HouseDefinition {
     rightUrl: string;
     leftTitle: string;
     rightTitle: string;
+    infoNote?: string;
   };
   renameSteps?: {
     url: string;
     objectName: string;
     shortTitle: string;
     caption: string;
+    infoNote?: string;
     copyLabel: string;
     copyValue: string;
     selectBox: { left: number; top: number; width: number; height: number };
@@ -213,4 +217,7 @@ export interface QuestState {
   paletteBonusClaimed?: boolean;
   viewedMemes?: string[];
   memeStyles?: Record<string, MemeStyleConfig>;
+  memeAssignments?: Record<number, string>;
+  grandmaBgIds?: string[];
+  buttonBgOrder?: string[];
 }

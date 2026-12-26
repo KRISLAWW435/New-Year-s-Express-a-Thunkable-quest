@@ -25,6 +25,70 @@ interface BlocksPuzzleGameProps {
   onComplete: () => void;
 }
 
+const TARGET_BLOCK_TEXT = 'Ура! Работает!';
+
+const ThunkablePuzzleWhenBlock: React.FC<{ children?: React.ReactNode }> = ({ children }) => (
+  <div className="relative select-none">
+    {/* Top C-block header */}
+    <div className="relative rounded-t-2xl rounded-br-2xl bg-[#E9A627] px-4 py-2.5 text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.35),0_4px_0_#B57D0C]">
+      <div className="flex flex-wrap items-center gap-2 font-mono text-sm font-black sm:text-base">
+        <span>when</span>
+        <span className="inline-flex items-center gap-1 rounded-lg bg-[#CF8B16] px-2.5 py-0.5 ring-1 ring-white/35">
+          <span>Button1</span>
+          <span className="text-[10px] opacity-85">▼</span>
+        </span>
+        <span>Click</span>
+      </div>
+    </div>
+
+    {/* C-block inner body (left yellow spine + inner do mouth) */}
+    <div className="flex items-stretch">
+      <div className="flex w-9 shrink-0 flex-col items-center justify-start bg-[#E9A627] pt-3 font-mono text-xs font-black text-white shadow-[inset_0_0_0_0_rgba(0,0,0,0)]">
+        <span>do</span>
+      </div>
+      <div className="relative flex-1 rounded-l-none bg-[#EAF4FF]/65 p-2.5 pl-3 shadow-[inset_4px_4px_8px_rgba(18,41,74,0.12)]">
+        {/* Top puzzle notch on inner ceiling */}
+        <div
+          aria-hidden="true"
+          className="absolute -top-0.5 left-6 h-2 w-6 rounded-b-md bg-[#E9A627]"
+        />
+        {children}
+      </div>
+    </div>
+
+    {/* Bottom C-block foot */}
+    <div className="h-4 w-full rounded-b-2xl rounded-tr-xl bg-[#E9A627] shadow-[0_5px_0_#B57D0C]" />
+  </div>
+);
+
+const ThunkablePuzzleSetBlock: React.FC<{ text: string }> = ({ text }) => (
+  <div className="relative inline-flex w-full flex-wrap items-center gap-2 rounded-xl bg-[#3AA876] px-3.5 py-3 text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.3),0_4px_0_#247350]">
+    {/* Puzzle notch top/bottom */}
+    <span
+      aria-hidden="true"
+      className="absolute -top-1.5 left-4 h-2 w-6 rounded-t-sm bg-[#3AA876]"
+    />
+    <span className="font-mono text-xs font-black sm:text-sm">set</span>
+    <span className="inline-flex items-center gap-1 rounded-lg bg-[#2D8A60] px-2 py-0.5 font-mono text-xs font-black ring-1 ring-white/30">
+      <span>Label1&apos;s</span>
+      <span className="text-[10px] opacity-85">▼</span>
+    </span>
+    <span className="inline-flex items-center gap-1 rounded-lg bg-[#2D8A60] px-2 py-0.5 font-mono text-xs font-black ring-1 ring-white/30">
+      <span>Text</span>
+      <span className="text-[10px] opacity-85">▼</span>
+    </span>
+    <span className="font-mono text-xs font-black sm:text-sm">to</span>
+    {/* Interlocking pink text socket */}
+    <span className="relative ml-1 inline-flex items-center gap-1 rounded-lg bg-[#D85A8A] px-2.5 py-1 font-display text-xs font-black text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35),0_2px_0_#9B345D] sm:text-sm">
+      <span
+        aria-hidden="true"
+        className="absolute -left-1.5 top-1/2 h-3 w-2 -translate-y-1/2 rounded-l-full bg-[#D85A8A]"
+      />
+      <span>« {text} »</span>
+    </span>
+  </div>
+);
+
 export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }) => {
   const [placedWhen, setPlacedWhen] = useState(false);
   const [placedSet, setPlacedSet] = useState(false);
@@ -56,9 +120,9 @@ export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }
   };
 
   return (
-    <div className="flex flex-col items-center gap-6 lg:flex-row lg:items-stretch lg:justify-center">
-      {/* Left: Toy Puzzle Board */}
-      <div className="flex w-full max-w-xl flex-1 flex-col justify-between gap-4 rounded-3xl bg-[#EAF4FF] p-5 ring-2 ring-[#9CC8F5]">
+    <div className="flex flex-col items-center gap-5 lg:flex-row lg:items-stretch lg:justify-center">
+      {/* Left: Authentic Thunkable Puzzle Board */}
+      <div className="flex w-full max-w-2xl flex-1 flex-col justify-between gap-4 rounded-3xl bg-[#EAF4FF] p-5 ring-2 ring-[#9CC8F5]">
         <div>
           <div className="mb-3 flex items-center justify-between">
             <span className="font-display text-lg font-black text-[#12294A]">
@@ -71,33 +135,26 @@ export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }
 
           {/* Target snapped frame */}
           <div
-            className={`min-h-[150px] rounded-2xl border-3 border-dashed p-4 transition-all ${
+            className={`min-h-[168px] rounded-2xl border-3 border-dashed p-4 transition-all ${
               bothPlaced
                 ? 'border-[#34A853] bg-[#EAF7EE]'
-                : 'border-[#9CC8F5] bg-white/80'
+                : 'border-[#9CC8F5] bg-white/85'
             }`}
           >
             {placedWhen ? (
-              <div className="rounded-2xl bg-[#F5B324] p-4 shadow-[0_5px_0_#B57D0C]">
-                <div className="font-mono text-base font-black text-[#12294A] sm:text-lg">
-                  when Button1 Click
-                </div>
-                <div className="mt-2 ml-4">
-                  {placedSet ? (
-                    <div className="rounded-xl bg-[#2E7D5B] px-4 py-3 text-white shadow-[0_4px_0_#1D543C]">
-                      <div className="font-mono text-sm font-black sm:text-base">
-                        set Label1&apos;s Text to → «Ура! Работает!»
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="rounded-xl border-2 border-dashed border-[#12294A]/35 bg-[#FFF9F2]/70 px-4 py-3 text-sm font-bold text-[#12294A]/70">
-                      Сюда вложи зелёный блок!
-                    </div>
-                  )}
-                </div>
-              </div>
+              <ThunkablePuzzleWhenBlock>
+                {placedSet ? (
+                  <div className="anim-block-snap">
+                    <ThunkablePuzzleSetBlock text={TARGET_BLOCK_TEXT} />
+                  </div>
+                ) : (
+                  <div className="flex min-h-[48px] items-center rounded-xl border-2 border-dashed border-[#3AA876]/60 bg-white/85 px-4 py-2.5 text-sm font-black text-[#247350]">
+                    Сюда вложи зелёный блок!
+                  </div>
+                )}
+              </ThunkablePuzzleWhenBlock>
             ) : (
-              <div className="flex h-full min-h-[112px] flex-col items-center justify-center text-center text-sm font-bold text-[#4B6B92]">
+              <div className="flex h-full min-h-[126px] flex-col items-center justify-center text-center text-sm font-bold text-[#4B6B92]">
                 <Sparkles className="mb-1.5 h-6 w-6 text-[#F5B324]" />
                 <span>Нажми на жёлтый блок ниже, чтобы поставить его первым!</span>
               </div>
@@ -105,19 +162,22 @@ export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }
           </div>
         </div>
 
-        {/* Draggable-feel clickable pieces */}
+        {/* Clickable puzzle pieces matching Thunkable colors & tabs */}
         {!bothPlaced && (
           <div className="flex flex-wrap gap-3">
             {!placedSet && (
               <button
                 type="button"
                 onClick={handlePlaceSet}
-                className="flex-1 min-w-[200px] rounded-2xl bg-[#2E7D5B] px-4 py-3.5 text-left text-white shadow-[0_5px_0_#1D543C] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
+                className="relative flex-1 min-w-[210px] rounded-2xl bg-[#3AA876] px-4 py-3.5 text-left text-white shadow-[0_5px_0_#247350] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
               >
-                <div className="font-mono text-sm font-black sm:text-base">
-                  set Label1&apos;s Text to
+                <div className="flex flex-wrap items-center gap-1.5 font-mono text-sm font-black">
+                  <span>set Label1&apos;s Text to</span>
+                  <span className="rounded-md bg-[#D85A8A] px-2 py-0.5 text-xs">
+                    «{TARGET_BLOCK_TEXT}»
+                  </span>
                 </div>
-                <div className="mt-0.5 text-xs font-bold opacity-90">
+                <div className="mt-1 text-xs font-bold opacity-95">
                   Поменять текст надписи
                 </div>
               </button>
@@ -126,12 +186,12 @@ export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }
               <button
                 type="button"
                 onClick={handlePlaceWhen}
-                className="flex-1 min-w-[200px] rounded-2xl bg-[#F5B324] px-4 py-3.5 text-left text-[#12294A] shadow-[0_5px_0_#B57D0C] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
+                className="relative flex-1 min-w-[210px] rounded-2xl bg-[#E9A627] px-4 py-3.5 text-left text-white shadow-[0_5px_0_#B57D0C] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
               >
                 <div className="font-mono text-sm font-black sm:text-base">
                   when Button1 Click
                 </div>
-                <div className="mt-0.5 text-xs font-bold opacity-85">
+                <div className="mt-1 text-xs font-bold opacity-95">
                   Когда нажали на кнопку
                 </div>
               </button>
@@ -152,23 +212,24 @@ export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }
         )}
       </div>
 
-      {/* Right: Toy Phone Test */}
-      <div className="flex w-full max-w-[270px] flex-col items-center justify-center rounded-[36px] border-[6px] border-[#12294A] bg-gradient-to-b from-[#DCEEFF] to-[#FFF9F2] p-5 text-center shadow-xl">
+      {/* Right: Toy Phone Test — outputs exact text from the block! */}
+      <div className="flex w-full max-w-[280px] flex-col items-center justify-center rounded-[36px] border-[6px] border-[#12294A] bg-gradient-to-b from-[#DCEEFF] to-[#FFF9F2] p-5 text-center shadow-xl">
         <div className="mb-3 h-1.5 w-14 rounded-full bg-[#12294A]/20" />
-        <div className="flex flex-1 flex-col items-center justify-center gap-4 py-3">
+        <div className="flex flex-1 flex-col items-center justify-center gap-4 py-3 w-full">
           <div
-            className={`min-h-[64px] w-full rounded-2xl px-3 py-3 font-display text-lg font-black transition-all flex items-center justify-center ${
+            className={`min-h-[72px] w-full rounded-2xl px-3 py-3 font-display text-lg font-black transition-all flex items-center justify-center ${
               tested
-                ? 'bg-[#EAF7EE] text-[#175C2A] ring-2 ring-[#34A853] scale-105'
+                ? 'bg-[#EAF7EE] text-[#175C2A] ring-3 ring-[#34A853] scale-105 shadow-md'
                 : 'bg-white text-[#1B3A6B] ring-1 ring-[#9CC8F5]'
             }`}
           >
-            {tested ? 'Ура! Кнопка ожила!' : 'Нажми кнопку ниже!'}
+            {tested ? TARGET_BLOCK_TEXT : 'Нажми кнопку ниже!'}
           </div>
 
           <button
             type="button"
             disabled={!bothPlaced}
+            data-mitten-target={bothPlaced && !tested ? 'quiz-cta' : undefined}
             onClick={handleTestPhone}
             className={`inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl px-4 font-display text-base font-black text-white shadow-md transition-all disabled:opacity-40 cursor-pointer ${
               bothPlaced && !tested
@@ -177,13 +238,14 @@ export const BlocksPuzzleGame: React.FC<BlocksPuzzleGameProps> = ({ onComplete }
             }`}
           >
             <Sparkles className="h-5 w-5" />
-            <span>Получить!</span>
+            <span>Получить поздравление</span>
           </button>
         </div>
 
         {tested && (
           <button
             type="button"
+            data-mitten-target="quiz-cta"
             onClick={onComplete}
             className="mt-2 inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl bg-[#34A853] px-4 font-display text-base font-black text-white shadow-[0_5px_0_#1E7535] transition-transform hover:-translate-y-0.5 cursor-pointer"
           >
@@ -279,6 +341,7 @@ export const SurpriseSackGame: React.FC<SurpriseSackGameProps> = ({ onComplete }
         {pulls >= 3 && (
           <button
             type="button"
+            data-mitten-target="quiz-cta"
             onClick={onComplete}
             className="inline-flex min-h-[56px] items-center gap-2 rounded-2xl bg-[#34A853] px-8 font-display text-lg font-black text-white shadow-[0_5px_0_#1E7535] transition-transform hover:-translate-y-0.5 cursor-pointer"
           >
@@ -352,6 +415,7 @@ export const WishListGame: React.FC<WishListGameProps> = ({
           {ready && (
             <button
               type="button"
+              data-mitten-target="quiz-cta"
               onClick={onComplete}
               className="inline-flex min-h-[50px] items-center gap-2 rounded-2xl bg-[#F5B324] px-6 font-display text-base font-black text-[#12294A] shadow-[0_4px_0_#B57D0C] transition-transform hover:-translate-y-0.5 cursor-pointer"
             >
@@ -455,17 +519,22 @@ const STICKER_OPTIONS = [
 
 interface DecorateCardGameProps {
   paletteId: string;
+  buttonBackgrounds?: typeof BUTTON_BACKGROUNDS;
+  onShuffleButtonBgs?: () => void;
   onSelectPalette: (paletteId: string) => void;
   onComplete: () => void;
 }
 
 export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
   paletteId,
+  buttonBackgrounds,
+  onShuffleButtonBgs,
   onSelectPalette,
   onComplete,
 }) => {
   const [stickerId, setStickerId] = useState('tree');
   const [buttonBgId, setButtonBgId] = useState<string>('fill');
+  const displayedButtonBgs = buttonBackgrounds ?? BUTTON_BACKGROUNDS.slice(0, 4);
   const activePalette =
     CARD_PALETTES.find((p) => p.id === paletteId) ?? CARD_PALETTES[0];
   const activeSticker =
@@ -541,10 +610,25 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
         </div>
 
         <div>
-          <div className="mb-2 font-display text-base font-black text-[#12294A] sm:text-lg">
-            2. Фон для кнопки — цвет (Fill) или картинка (Image):
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="font-display text-base font-black text-[#12294A] sm:text-lg">
+              2. Фон для кнопки — цвет (Fill) или картинка (Image):
+            </div>
+            {onShuffleButtonBgs && (
+              <button
+                type="button"
+                onClick={() => {
+                  soundEngine.playPop();
+                  onShuffleButtonBgs();
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#EAF4FF] px-3 py-1 text-xs font-black text-[#2F80ED] ring-1 ring-[#9CC8F5] hover:bg-[#DCEEFF] cursor-pointer"
+              >
+                <Shuffle className="h-3.5 w-3.5" />
+                <span>Другие случайные</span>
+              </button>
+            )}
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
             <button
               type="button"
               onClick={() => {
@@ -563,7 +647,7 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
               />
               <span>Цвет Fill</span>
             </button>
-            {BUTTON_BACKGROUNDS.map((bg) => (
+            {displayedButtonBgs.slice(0, 4).map((bg) => (
               <button
                 key={bg.id}
                 type="button"
@@ -616,6 +700,7 @@ export const DecorateCardGame: React.FC<DecorateCardGameProps> = ({
 
         <button
           type="button"
+          data-mitten-target="quiz-cta"
           onClick={onComplete}
           className="inline-flex min-h-[58px] items-center justify-center gap-2 rounded-2xl bg-[#34A853] px-8 font-display text-xl font-black text-white shadow-[0_6px_0_#1E7535] transition-transform hover:-translate-y-0.5 cursor-pointer"
         >
@@ -720,6 +805,7 @@ export const PhoneTestGame: React.FC<PhoneTestGameProps> = ({
         {done && (
           <button
             type="button"
+            data-mitten-target="quiz-cta"
             onClick={onComplete}
             className="mt-6 inline-flex min-h-[62px] items-center gap-2 rounded-2xl bg-[#E23B3B] px-9 font-display text-xl font-black text-white shadow-[0_6px_0_#9E2121] transition-transform hover:-translate-y-0.5 cursor-pointer"
           >

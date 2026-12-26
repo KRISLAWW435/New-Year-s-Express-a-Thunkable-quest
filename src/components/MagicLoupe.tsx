@@ -20,7 +20,7 @@ export const MagicLoupe: React.FC<MagicLoupeProps> = ({
   onClickFullscreen,
   enabled,
   hideControls = false,
-  maxHeightClass = 'max-h-[62vh]',
+  maxHeightClass = 'max-h-[60vh]',
   overlay,
 }) => {
   const imgRef = useRef<HTMLImageElement | null>(null);
@@ -61,53 +61,43 @@ export const MagicLoupe: React.FC<MagicLoupeProps> = ({
 
   return (
     <div className="relative flex h-full w-full flex-col items-center justify-center">
-      {/* Top-right Loupe controls (hidden when parent provides its own toolbar) */}
-      {!hideControls && (
-        <div className="absolute right-3 top-3 z-30 flex items-center gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              setInternalEnabled((v) => !v);
-              setLens((p) => ({ ...p, visible: false }));
-            }}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-black shadow-md transition-colors cursor-pointer ${
-              loupeEnabled
-                ? 'bg-[#EAF4FF] text-[#12294A] ring-2 ring-[#2F80ED]'
-                : 'bg-[#12294A]/85 text-[#FFF9F2]'
-            }`}
-            title="Включить или выключить снежную лупу"
-          >
-            <Snowflake className={`h-4 w-4 ${loupeEnabled ? 'text-[#2F80ED]' : 'text-[#CFE6FF]'}`} />
-            <span>{loupeEnabled ? 'Снежная лупа вкл' : 'Лупа выкл'}</span>
-          </button>
+      <div className="inline-flex w-fit max-w-full flex-col items-center gap-2">
+        {/* Clean single-row toolbar aligned directly above the screenshot */}
+        {!hideControls && (
+          <div className="flex w-full flex-wrap items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setInternalEnabled((v) => !v);
+                setLens((p) => ({ ...p, visible: false }));
+              }}
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3 text-xs font-black transition-colors cursor-pointer ${
+                loupeEnabled
+                  ? 'bg-[#EAF4FF] text-[#12294A] ring-2 ring-[#2F80ED]'
+                  : 'bg-[#F2F8FF] text-[#1B3A6B] ring-1 ring-[#CFE6FF]'
+              }`}
+              title="Включить или выключить снежную лупу"
+            >
+              <Snowflake className={`h-4 w-4 ${loupeEnabled ? 'text-[#2F80ED]' : 'text-[#6B86A8]'}`} />
+              <span>{loupeEnabled ? 'Снежная лупа вкл' : 'Лупа выкл'}</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={onClickFullscreen}
-            className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl bg-[#12294A]/85 px-3 text-xs font-bold text-[#FFF9F2] shadow-md hover:bg-[#2F80ED] cursor-pointer"
-            aria-label="Открыть скриншот на весь экран"
-          >
-            <ZoomIn className="h-4 w-4" />
-            <span className="hidden sm:inline">Крупнее</span>
-          </button>
-        </div>
-      )}
+            <button
+              type="button"
+              onClick={onClickFullscreen}
+              className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl bg-[#12294A] px-3.5 text-xs font-black text-[#FFF9F2] shadow-sm hover:bg-[#2F80ED] cursor-pointer"
+              aria-label="Открыть скриншот на весь экран"
+            >
+              <ZoomIn className="h-4 w-4" />
+              <span>На весь экран</span>
+            </button>
+          </div>
+        )}
 
-      {/* Subtle hint badge on bottom-left */}
-      {!hideControls && loupeEnabled && (
-        <div
-          className="pointer-events-none absolute bottom-3 left-3 z-20 inline-flex items-center gap-1.5 rounded-full bg-[#12294A]/82 px-3 py-1 text-[11px] font-bold text-[#FFF9F2] shadow"
-          aria-hidden="true"
-        >
-          <Snowflake className="h-3.5 w-3.5 text-[#9CC8F5]" />
-          <span>Наведи лупу на скриншот, чтобы приблизить</span>
-        </div>
-      )}
-
-      {/* Image + optional overlay + interactive snowy New Year lens */}
+      {/* Clean crisp screenshot + optional overlay + interactive snowy New Year lens */}
       <div
-        className={`relative inline-block ${maxHeightClass} max-w-full select-none rounded-2xl border-2 border-[#CFE6FF] bg-white shadow-[0_12px_30px_rgba(18,41,74,0.14)] ${
+        className={`relative inline-block ${maxHeightClass} max-w-full select-none rounded-2xl bg-white ${
           loupeEnabled ? 'cursor-none' : 'cursor-pointer'
         }`}
         onMouseMove={(e) => updateLens(e.clientX, e.clientY)}
@@ -126,7 +116,7 @@ export const MagicLoupe: React.FC<MagicLoupeProps> = ({
           alt={alt}
           referrerPolicy="no-referrer"
           draggable={false}
-          className={`block ${maxHeightClass} w-auto max-w-full rounded-[14px] object-contain`}
+          className={`block ${maxHeightClass} w-auto max-w-full rounded-xl object-contain`}
         />
 
         {overlay}
@@ -197,6 +187,7 @@ export const MagicLoupe: React.FC<MagicLoupeProps> = ({
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

@@ -19,14 +19,38 @@ export const BUTTON_TEXT = 'Получить поздравление';
 export const PROJECT_NAME = 'Новогоднее поздравление';
 
 export const GRANDMA_GREETINGS: string[] = [
-  'Пусть твой год будет как удачный random: только классные события и сюрпризы!',
-  'Желаю, чтобы всё получалось с первого раза, как правильно собранный блок!',
-  'Пусть удача выпадает тебе чаще, чем random item из самого большого списка!',
-  'С Новым годом! Пусть каникулы будут длиннее, чем самый весёлый праздник!',
-  'Желаю столько радости, сколько элементов в самом бесконечном списке!',
+  'С Новым годом! Пусть сбудутся все твои самые заветные мечты!',
+  'Желаю крепкого здоровья, тепла и весёлых зимних чудес!',
+  'Пусть каждый день нового года приносит радость и улыбки!',
+  'Счастья, отличного настроения и горы приятных сюрпризов!',
+  'Пусть рядом всегда будут любимые друзья и родные!',
 ];
 
 export const GRANDMA_BACKGROUNDS = [
+  {
+    id: 'midnight-gold',
+    title: 'Ночная рамка со звёздами',
+    url: './src/assets/images/bg_card_midnight_gold_1798265133981.jpg',
+    filename: 'new-year-midnight-gold.jpg',
+  },
+  {
+    id: 'pastel-frost',
+    title: 'Карамель и снежинки',
+    url: './src/assets/images/bg_card_pastel_frost_1798265136664.jpg',
+    filename: 'new-year-pastel-frost.jpg',
+  },
+  {
+    id: 'aurora-snow',
+    title: 'Сияние и белый снег',
+    url: './src/assets/images/bg_card_aurora_snow_1798265149224.jpg',
+    filename: 'new-year-aurora-snow.jpg',
+  },
+  {
+    id: 'gingerbread-cozy',
+    title: 'Пряничная рамка',
+    url: './src/assets/images/bg_card_gingerbread_cozy_1798265150900.jpg',
+    filename: 'new-year-gingerbread.jpg',
+  },
   {
     id: 'cozy-pink',
     title: 'Уютный домик и звёзды',
@@ -55,6 +79,41 @@ export const GRANDMA_BACKGROUNDS = [
 
 export const BUTTON_BACKGROUNDS = [
   {
+    id: 'btn-candy-gold',
+    title: 'Рубин и золото',
+    url: './src/assets/images/btn_candy_gold_1798265149791.jpg',
+    filename: 'button-candy-gold.jpg',
+    textColor: '#FFFFFF',
+  },
+  {
+    id: 'btn-ice-crystal',
+    title: 'Ледяной сапфир',
+    url: './src/assets/images/btn_ice_crystal_1798265151389.jpg',
+    filename: 'button-ice-crystal.jpg',
+    textColor: '#FFFFFF',
+  },
+  {
+    id: 'btn-aurora-mint',
+    title: 'Изумрудные звёзды',
+    url: './src/assets/images/btn_aurora_mint_1798265150727.jpg',
+    filename: 'button-aurora-mint.jpg',
+    textColor: '#FFFFFF',
+  },
+  {
+    id: 'btn-berry-sparkle',
+    title: 'Ягодный блеск',
+    url: './src/assets/images/btn_berry_sparkle_1798265166056.jpg',
+    filename: 'button-berry-sparkle.jpg',
+    textColor: '#FFFFFF',
+  },
+  {
+    id: 'btn-starlight-indigo',
+    title: 'Звёздная ночь',
+    url: './src/assets/images/btn_starlight_indigo_1798265167435.jpg',
+    filename: 'button-starlight-indigo.jpg',
+    textColor: '#FFFFFF',
+  },
+  {
     id: 'btn-snowflakes',
     title: 'Синие снежинки',
     url: './assets/aistudio/_____________________d04a0773_e7a9f329.jpg',
@@ -82,39 +141,117 @@ export const ROAD_MEMES: MemeCardDef[] = [
     id: 'meme-render',
     houseId: 2,
     number: 1,
-    title: 'Котик рендерится!',
-    subtitle: 'Ты расставил(а) Label и Button на экране телефона — теперь открытка красиво собирается!',
+    title: 'Котик загружается!',
+    subtitle: 'После каникул просыпаемся примерно так же: медленно, но в очень красивой шапочке!',
     imageUrl: './assets/aistudio/Cat_wearing_holiday_hat_rendering_2cfa1b73_cab45be4.jpg',
-    filename: 'otkrytka-mem-1-render.jpg',
+    filename: 'otkrytka-mem-render.jpg',
   },
   {
     id: 'meme-mug-list',
     houseId: 3,
     number: 2,
-    title: 'Влез в список!',
-    subtitle: 'Ты открыл(а) группу Lists и понял(а), что список вмещает всё самое нужное — даже пушистого кота!',
+    title: 'Поместился в кружку!',
+    subtitle: 'Если очень захотеть — даже самый пушистый кот поместится в кружку с зимним чаем!',
     imageUrl: './assets/aistudio/Cat_in_mug_meme_d5c6c76d_b48a95d9.jpg',
-    filename: 'otkrytka-mem-2-spisok.jpg',
+    filename: 'otkrytka-mem-kruzhka.jpg',
   },
   {
     id: 'meme-keyboard-meow',
     houseId: 4,
     number: 3,
-    title: 'Мяу-поздравления!',
-    subtitle: 'Список поздравлений вырос до 5 строчек! Главное — не пускать котика на клавиатуру во время печати!',
+    title: 'Кот-помощник!',
+    subtitle: 'Главное — не пускать пушистика на клавиатуру, иначе в открытке появится «мяуфывджэ»!',
     imageUrl: './assets/aistudio/Cat_sitting_on_keyboard_3ff9d757_cd758e89.jpg',
-    filename: 'otkrytka-mem-3-myau.jpg',
+    filename: 'otkrytka-mem-klaviatura.jpg',
   },
   {
     id: 'meme-olivier-random',
     houseId: 5,
     number: 4,
-    title: 'Random item: Оливье!',
-    subtitle: 'Дизайн готов! Теперь твоя открытка готова выдавать лучший random item прямо к новогоднему столу!',
+    title: 'Секретный дегустатор!',
+    subtitle: 'Кто-то должен был проверить салат оливье до прихода гостей — котик взял это на себя!',
     imageUrl: './assets/aistudio/Cat_stealing_New_Year_salad_04c116c1_000d5b71.jpg',
-    filename: 'otkrytka-mem-4-olivie.jpg',
+    filename: 'otkrytka-mem-olivie.jpg',
   },
 ];
+
+export const MEME_STATION_HOUSE_IDS = [2, 3, 4, 5] as const;
+
+export function shuffleArray<T>(items: readonly T[]): T[] {
+  const arr = [...items];
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+export function pickRandomMemeAssignments(): Record<number, string> {
+  const shuffled = shuffleArray(ROAD_MEMES);
+  const assignments: Record<number, string> = {};
+  MEME_STATION_HOUSE_IDS.forEach((houseId, idx) => {
+    assignments[houseId] = shuffled[idx % shuffled.length].id;
+  });
+  return assignments;
+}
+
+export function pickRandomGrandmaBgIds(): string[] {
+  const openCenter = shuffleArray(GRANDMA_BACKGROUNDS.slice(0, 4));
+  const others = shuffleArray(GRANDMA_BACKGROUNDS.slice(4));
+  // Ensure at least 2 clean open-center backgrounds + 2 random others, shuffled together!
+  const chosen = shuffleArray([...openCenter.slice(0, 2), ...others.slice(0, 1), ...openCenter.slice(2), ...others.slice(1)].slice(0, 4));
+  return chosen.map((b) => b.id);
+}
+
+export function pickRandomButtonBgOrder(): string[] {
+  return shuffleArray(BUTTON_BACKGROUNDS).map((b) => b.id);
+}
+
+export function getMemeForHouse(state: QuestState, houseId: number): MemeCardDef | undefined {
+  if (!MEME_STATION_HOUSE_IDS.includes(houseId as (typeof MEME_STATION_HOUSE_IDS)[number])) {
+    return undefined;
+  }
+  const assignedId = state.memeAssignments?.[houseId];
+  if (assignedId) {
+    const found = ROAD_MEMES.find((m) => m.id === assignedId);
+    if (found) return found;
+  }
+  return ROAD_MEMES.find((m) => m.houseId === houseId);
+}
+
+export function getUnlockedMemesForState(state: QuestState): { houseId: number; meme: MemeCardDef }[] {
+  const result: { houseId: number; meme: MemeCardDef }[] = [];
+  for (const hid of MEME_STATION_HOUSE_IDS) {
+    if (!state.houses.find((h) => h.id === hid)?.passed) continue;
+    const meme = getMemeForHouse(state, hid);
+    if (meme) {
+      result.push({ houseId: hid, meme });
+    }
+  }
+  return result;
+}
+
+export function getGrandmaBackgroundsForState(state: QuestState) {
+  const ids = state.grandmaBgIds;
+  if (ids && ids.length > 0) {
+    const picked = ids
+      .map((id) => GRANDMA_BACKGROUNDS.find((b) => b.id === id))
+      .filter((b): b is (typeof GRANDMA_BACKGROUNDS)[number] => Boolean(b));
+    if (picked.length > 0) return picked;
+  }
+  return GRANDMA_BACKGROUNDS.slice(0, 4);
+}
+
+export function getButtonBackgroundsForState(state: QuestState, limit = 4) {
+  const order = state.buttonBgOrder;
+  if (order && order.length > 0) {
+    const ordered = order
+      .map((id) => BUTTON_BACKGROUNDS.find((b) => b.id === id))
+      .filter((b): b is (typeof BUTTON_BACKGROUNDS)[number] => Boolean(b));
+    if (ordered.length > 0) return ordered.slice(0, limit);
+  }
+  return BUTTON_BACKGROUNDS.slice(0, limit);
+}
 
 export const MEME_FRAMES = [
   {
@@ -236,22 +373,25 @@ export const HOUSES: HouseDefinition[] = [
       {
         url: './assets/aistudio/1_5fae17b9.jpg',
         label: 'Шаг 1',
-        shortTitle: 'Открой сайт и найди «Create Blank Project»',
-        caption: 'Открой x.thunkable.com, найди такое же окно и нажми «Create Blank Project» внизу слева — так мы создадим новый проект!',
+        shortTitle: 'Открой мастерскую x.thunkable.com и жми «Create Blank Project»',
+        caption: 'Открой сайт-мастерскую x.thunkable.com, найди такое же окно и нажми «Create Blank Project» внизу слева — так мы создадим свой проект!',
+        infoNote: '«Create Blank Project» — это как чистый лист бумаги в мастерской Thunkable! На нём мы сами с нуля соберём свою новогоднюю открытку для телефона.',
       },
       {
         url: './assets/aistudio/________-20261224-113449_da25833d.jpg',
         label: 'Шаг 2',
         shortTitle: 'Впиши название для проекта и выбери «Lifestyle»',
-        caption: 'Впиши название для проекта, например «Новогоднее поздравление», и выбери категорию Lifestyle!',
+        caption: 'В своём проекте на сайте Thunkable впиши название, например «Новогоднее поздравление», и выбери категорию Lifestyle!',
         copyLabel: 'Скопировать название',
         copyValue: PROJECT_NAME,
+        infoNote: 'Название нужно, чтобы потом легко найти свою открытку среди проектов, а «Lifestyle» подсказывает сайту, что это приложение для праздника и жизни.',
       },
       {
         url: './assets/aistudio/________-20261224-113544_e4dd15f0.jpg',
         label: 'Шаг 3',
         shortTitle: 'Жми синюю кнопку «Create»!',
-        caption: 'Проверь галочку Drag and Drop Builder и нажми синюю кнопку «Create» справа внизу — проект создан!',
+        caption: 'Проверь галочку Drag and Drop Builder и нажми синюю кнопку «Create» справа внизу — откроется экран телефона в мастерской!',
+        infoNote: 'Слово «Create» переводится «Создать». Когда нажмёшь её на сайте x.thunkable.com, откроется экран телефона — твоя волшебная мастерская!',
       },
     ],
     externalLink: {
@@ -270,7 +410,7 @@ export const HOUSES: HouseDefinition[] = [
     roofColor: '#9B3A3A',
     wallColor: '#C98A4E',
     trimColor: '#FFF9F2',
-    bearSpeech: 'Ура! Давай соберём мешок с подарками! Делай по шагам!',
+    bearSpeech: 'Ура! Открой сайт-мастерскую x.thunkable.com и собери мешок с подарками по шагам!',
     successSpeech: 'Ура! Мы собрали мешок подарков — отправляемся в путь!',
     hints: {
       l1: 'Ищи кнопку «Create Blank Project» (пустой проект) — она внизу слева.',
@@ -320,13 +460,15 @@ export const HOUSES: HouseDefinition[] = [
       rightUrl: './assets/aistudio/________-20261224-125943_f6cf5edf.jpg',
       leftTitle: 'Панель Basic — отсюда берём',
       rightTitle: 'Экран телефона — сюда тащим',
+      infoNote: '«Label» — это табличка для текста, где потом появится поздравление. А «Button» — волшебная кнопка, на которую будем нажимать!',
     },
     renameSteps: [
       {
         url: './assets/aistudio/________-20261224-131714_f912bd47.jpg',
         objectName: 'Label1',
-        shortTitle: 'Подпиши надпись Label1',
-        caption: '1. Нажми на надпись Label1 на экране телефона. 2. Справа в поле текста впиши: «Нажми, чтобы получить поздравление»!',
+        shortTitle: 'В мастерской Thunkable подпиши Label1',
+        caption: 'В своём проекте на x.thunkable.com: 1. Нажми на Label1 на экране телефона. 2. Справа впиши: «Нажми, чтобы получить поздравление»!',
+        infoNote: '«Label1» — это имя нашей надписи на экране. Повторяй это в своём проекте на сайте Thunkable — так друзья сразу поймут, зачем нажимать кнопку!',
         copyLabel: 'Скопировать текст надписи',
         copyValue: LABEL_TEXT,
         selectBox: { left: 7.2, top: 47.5, width: 27.6, height: 7.8 },
@@ -335,8 +477,9 @@ export const HOUSES: HouseDefinition[] = [
       {
         url: './assets/aistudio/________-20261224-131751_3e312404.jpg',
         objectName: 'Button1',
-        shortTitle: 'Подпиши кнопку Button1',
-        caption: '1. Нажми на синюю кнопку Button1 на экране телефона. 2. Справа в поле текста впиши: «Получить поздравление»!',
+        shortTitle: 'В мастерской Thunkable подпиши Button1',
+        caption: 'В своём проекте на x.thunkable.com: 1. Нажми на синюю кнопку Button1. 2. Справа впиши: «Получить поздравление»!',
+        infoNote: '«Button1» — это имя нашей кнопки в мастерской Thunkable. Если написать на кнопке «Получить поздравление», сразу станет ясно, что она делает!',
         copyLabel: 'Скопировать текст кнопки',
         copyValue: BUTTON_TEXT,
         selectBox: { left: 5.7, top: 64.7, width: 28.0, height: 7.6 },
@@ -350,7 +493,7 @@ export const HOUSES: HouseDefinition[] = [
     roofColor: '#2E7D5B',
     wallColor: '#B9793F',
     trimColor: '#FFF9F2',
-    bearSpeech: 'Зажми мышкой Label (надпись) слева и перетащи на телефон справа! Затем так же перетащи Button (кнопку)!',
+    bearSpeech: 'Открой мастерскую x.thunkable.com и перетащи Label и Button из левой панели Basic на телефон, как показано на примере!',
     successSpeech: 'Ура! Надпись и кнопка готовы и красиво подписаны! Даша в восторге — едем дальше!',
     hints: {
       l1: 'На первом шаге перетащи Label и Button. На шагах 2 и 3 сначала нажми на объект на телефоне — и справа откроется поле для текста!',
@@ -387,9 +530,9 @@ export const HOUSES: HouseDefinition[] = [
     request: 'Оживим нашу кнопку в Blocks!',
     wishDetail: 'Дизайн готов — пора научить открытку работать! Перейдём во вкладку Blocks и соберём первые команды.',
     taskShort: 'Перейди в Blocks и соедини первые блоки',
-    stepDetail: 'Открой вкладку Blocks, найди группу Lists, затем под Button1 возьми «when Button1 Click» и вложи внутрь «set Label1’s Text to».',
+    stepDetail: 'Открой вкладку Blocks, найди группу Lists, затем под Button1 возьми «when Button1 Click», вложи «set Label1’s Text to» и добавь из Lists блок «random item of list».',
     introStory: {
-      greeting: 'Привет! Теперь нам нужно запрограммировать открытку! Перейдём во вкладку Blocks и научим кнопку менять надпись — поможешь?',
+      greeting: 'Привет! Теперь нам нужно запрограммировать открытку! Перейдём во вкладку Blocks и научим кнопку выдавать случайное поздравление — поможешь?',
       ctaLabel: 'Давай помогу!',
       portraitUrl: './src/assets/images/portrait_sonya_winter_1798107029037.jpg',
     },
@@ -399,35 +542,46 @@ export const HOUSES: HouseDefinition[] = [
         label: 'Шаг 1',
         shortTitle: 'Перейди во вкладку «Blocks»',
         caption: 'Нажми вкладку «Blocks» сверху справа рядом с Design — здесь мы собираем команды программы!',
-        infoNote: 'Design — как открытка выглядит (кнопка, надпись, фон). Blocks — логика: что происходит, когда на неё нажимают!',
+        infoNote: '«Design» — это как открытка выглядит (кнопка, надпись, фон). А «Blocks» — это мозг открытки: команды из цветных кусочков, которые говорят ей, что делать!',
       },
       {
         url: './assets/aistudio/________-20261224-134433_06aa0bff.jpg',
         label: 'Шаг 2',
         shortTitle: 'Найди группу «Lists» (Списки)',
         caption: 'Слева в разделе Core найди голубую группу «Lists» — запомни, где она! Здесь живут списки поздравлений.',
-        infoNote: 'Что такое список (list)? Это как коробка или мешок с подарками под одним именем: внутри лежит много разных фраз, и у каждой свой номер!',
+        infoNote: 'Что такое «Lists» (Списки)? Представь мешок Деда Мороза или коробку с карточками: внутри хранится сразу много поздравлений под одним именем!',
       },
       {
         url: './assets/aistudio/________-20261224-140815_18e495d9.jpg',
         label: 'Шаг 3',
         shortTitle: 'Перетащи блок «when Button1 Click»',
         caption: 'В группе UI components нажми «Button1» и перетащи жёлтый блок «when Button1 Click» — стрелочка показывает прямо на него!',
-        infoNote: 'Этот блок — команда «когда нажали на кнопку». Всё, что мы вложим внутрь него, случится после клика!',
+        infoNote: '«when Button1 Click» значит «когда нажали на кнопку Button1». Всё, что мы вложим внутрь этого жёлтого блока, случится сразу после нажатия!',
       },
       {
         url: './assets/aistudio/________-20261224-135720_1dc54f15.jpg',
         label: 'Шаг 4',
         shortTitle: 'Перетащи зелёный «set Label1’s Text to»',
         caption: 'Теперь нажми «Label1» слева и перетащи зелёный блок «set Label1’s Text to» с розовым словом «Label».',
-        infoNote: 'Этот зелёный блок умеет менять текст на нашей надписи, когда мы нажмём кнопку!',
+        infoNote: '«set Label1’s Text to» переводится «поменяй текст у надписи Label1 на новый». Этот зелёный блок стирает старую фразу и пишет поздравление!',
       },
       {
         url: './assets/aistudio/________-20261224-135819_0eefb24a.jpg',
         label: 'Шаг 5',
         shortTitle: 'Вложи зелёный блок внутрь жёлтого',
-        caption: 'Просто соедини их как детали конструктора: перетащи зелёный «set Label1’s Text to» внутрь жёлтого «when Button1 Click»!',
-        infoNote: 'Получилось правило: «Когда нажали на Button1 → поменяй текст у Label1»!',
+        caption: 'Соедини их как детали конструктора: перетащи зелёный «set Label1’s Text to» внутрь жёлтого «when Button1 Click»!',
+        infoNote: 'Мы соединили команды как LEGO! Теперь программа понимает: «Когда нажмут на кнопку → сразу поменяй текст на открытке».',
+      },
+      {
+        url: './assets/aistudio/________-20261225-191320_a74e755a.jpg',
+        label: 'Шаг 6',
+        shortTitle: 'Найдем группу Lists и перетащим блок «random item of list»',
+        caption: 'Нажми слева на группу «Списки» (Lists) и перетащи голубой блок «random item of list» внутрь зелёного блока (на место розового слова «Label»)!',
+        infoNote: '«random item of list» значит «достань случайный предмет из списка» — словно вытянуть с закрытыми глазами любой подарок из мешка! При каждом нажатии будет новое поздравление.',
+        resultPreview: {
+          url: './assets/aistudio/________-20261226-104238_771ccc99.jpg',
+          label: 'Вот так должно получиться!',
+        },
       },
     ],
     cyberons: 2,
@@ -437,12 +591,12 @@ export const HOUSES: HouseDefinition[] = [
     roofColor: '#2F5FA3',
     wallColor: '#C58548',
     trimColor: '#FFF9F2',
-    bearSpeech: 'Отлично! Вкладка Blocks — это пульт управления открыткой. Иди по шагам 1→5 и приближай снежной лупой!',
-    successSpeech: 'Ура! Первая программа готова — кнопка уже знает, какую надпись менять!',
+    bearSpeech: 'В своём проекте на сайте-мастерской x.thunkable.com иди по шагам 1→6: соедини жёлтый и зелёный блоки и добавь «random item of list»!',
+    successSpeech: 'Ура! Программа готова — кнопка уже умеет выбирать случайное поздравление!',
     hints: {
-      l1: 'Вкладка Blocks находится сверху рядом с Design. Кнопка — в UI components слева.',
+      l1: 'Вкладка Blocks находится сверху рядом с Design. Кнопка — в UI components, а списки — в Lists.',
       l2: 'Внимательно: бери самый верхний жёлтый блок «when Button1 Click», а не «Long Click».',
-      l3: 'Вложи зелёный «set Label1’s Text to» внутрь жёлтого «when Button1 Click», как показано на шаге 5!',
+      l3: 'Вложи зелёный «set Label1’s Text to» внутрь жёлтого, а в зелёный вставь блок «random item of list» из группы Lists (шаг 6)!',
     },
     screenshots: ['S10', 'S11'],
     l3Screenshot: 'S10',
@@ -487,21 +641,21 @@ export const HOUSES: HouseDefinition[] = [
         label: 'Шаг 1',
         shortTitle: 'Добавь ещё 3 строчки кнопкой «+»',
         caption: 'Убедись, что блок random item of list на месте, и нажми «+» 3 раза — так появится целых 5 мест для поздравлений!',
-        infoNote: 'Почему это важно? Если в семье 5 детей или у бабушки 4 внука, двух строчек «a» и «b» мало! Жми «+», чтобы сделать список больше.',
+        infoNote: 'Сейчас в нашем списке всего две ячейки («a» и «b»). Нажимая плюсик «+», мы пришиваем к мешку ещё три кармашка, чтобы поместилось целых 5 поздравлений!',
       },
       {
         url: './assets/aistudio/________-20261224-142925_cc67ed56.jpg',
         label: 'Шаг 2',
         shortTitle: 'Продублируй розовые блоки',
         caption: 'Нажми правой кнопкой мыши на розовый блок «b» → «Duplicate» (или Ctrl+C и Ctrl+V), чтобы быстро сделать копии для всех пустых мест!',
-        infoNote: 'Секрет программиста: не нужно каждый раз искать новый блок! Duplicate создаёт точную копию за один клик.',
+        infoNote: '«Duplicate» (Дубликат) — значит сделать точную копию блока! Это как волшебная палочка программиста, чтобы не искать каждый розовый блок заново.',
       },
       {
         url: './assets/aistudio/________-20261224-143128_f1e8901d.jpg',
         label: 'Шаг 3',
-        shortTitle: 'Впиши поздравления в розовые блоки',
-        caption: 'Теперь, когда дубликаты готовы: выдели текст в розовом блоке и напиши своё пожелание сам(а) — или скопируй вариант ниже и вставь (правая кнопка мыши → «Вставить»)!',
-        infoNote: 'Можно написать своё поздравление прямо в блоке, или нажать «Скопировать» ниже → выделить розовый блок → правая кнопка мыши → «Вставить» (Paste)!',
+        shortTitle: 'Напиши 5 разных поздравлений в 5 розовых блоков',
+        caption: 'Нужно написать ровно 5 разных поздравлений — по одному в каждом из 5 розовых блоков! Придумай свои пожелания или скопируй готовые варианты ниже (правая кнопка мыши → «Вставить»).',
+        infoNote: 'Розовые блоки с кавычками « » — это карточки со словами. Впишем 5 разных поздравлений, чтобы при каждом нажатии выпадал новый тёплый сюрприз!',
         showGreetingBuilder: true,
       },
     ],
@@ -513,7 +667,7 @@ export const HOUSES: HouseDefinition[] = [
     roofColor: '#8A5326',
     wallColor: '#D49A62',
     trimColor: '#FFF9F2',
-    bearSpeech: 'Увеличим список для большой семьи: нажми «+», продублируй розовые блоки и заполни их пожеланиями!',
+    bearSpeech: 'В мастерской x.thunkable.com нажми «+» 3 раза, продублируй розовые блоки и вставь 5 поздравлений!',
     successSpeech: 'Ура! Бабушка дарит тебе 4 красивых фона для твоей открытки — забери их на карте!',
     hints: {
       l1: 'На синем блоке list нажми белый плюсик «+» 3 раза, чтобы стало 5 ячеек.',
@@ -551,35 +705,35 @@ export const HOUSES: HouseDefinition[] = [
     request: 'Украсим открытку, кнопку и текст!',
     wishDetail: 'Аня обожает красоту! Поставим картинку на кнопку (или покрасим её в любимый цвет), настроим шрифт и увеличим поздравление в Label1!',
     taskShort: 'Укрась кнопку Button1 и надпись Label1',
-    stepDetail: 'Выдели Button1 → Background: выбери Image → Upload files для картинки кнопки (или Fill для цвета), настрой Font и Text Color. Затем выдели Label1 → выровняй по центру и поставь размер 28–32!',
+    stepDetail: '1. Выдели Screen1 → Background → Image → Upload files и загрузи фон. 2. Выдели Button1 → Background → Image → Upload files (или Fill для цвета). 3. Выдели Label1 и сделай текст крупнее!',
     introStory: {
-      greeting: 'Привет! Открытка уже работает — давай сделаем её невероятно красивой! Украсим кнопку Button1 картинкой или ярким цветом, а поздравление сделаем крупным и заметным!',
+      greeting: 'Привет! Открытка уже работает — давай сделаем её невероятно красивой! Сначала поставим зимний фон на экран Screen1, а потом украсим кнопку Button1 и надпись Label1!',
       ctaLabel: 'Давай помогу!',
       portraitUrl: './src/assets/images/portrait_anya_winter_1798107029452.jpg',
     },
     realScreenshots: [
       {
-        url: './assets/aistudio/________-20261224-151407_79115e2a.jpg',
+        url: './assets/aistudio/________-20261226-100119_e840f7a4.jpg',
         label: 'Шаг 1',
-        shortTitle: 'Выдели «Button1» и нажми «Background»',
-        caption: 'Выдели «Button1» в дереве слева (или нажми на кнопку на телефоне), а справа в разделе Style нажми «Background».',
-        infoNote: 'Для фона экрана (Screen1) работает всё точно так же: Screen1 → Background → Image → Upload files (можно взять 4 фона от бабушки или 3 фона для кнопки ниже)!',
+        shortTitle: 'Фон экрана: Screen1 → Background → Image → Upload files',
+        caption: 'Выделим Screen1 и в свойстве «Background» выберем вкладку «Image», после чего нажмём на «Upload files» и загрузим нужную картинку!',
+        infoNote: '«Screen1» — это весь экран телефона, а «Background» — его задний фон (как обои в комнате). Загрузим красивую зимнюю картинку вместо белого экрана!',
+        showGrandmaBackgrounds: true,
+      },
+      {
+        url: './assets/aistudio/________-20261224-151407_79115e2a.jpg',
+        label: 'Шаг 2',
+        shortTitle: 'Кнопка: выдели Button1 и открой «Background»',
+        caption: 'Выделим Button1 в дереве слева (или нажми на кнопку на телефоне), а справа в разделе Style нажмём на «Background».',
+        infoNote: 'Чтобы украсить саму кнопку, нужно сначала на неё нажать — так программа поймёт, что мы наряжаем именно «Button1», а не весь экран!',
         showButtonBackgrounds: true,
       },
       {
         url: './assets/aistudio/________-20261224-151433_6628d2bd.jpg',
-        label: 'Шаг 2',
-        shortTitle: 'Выбери цвет (Fill) или картинку (Image)',
-        caption: 'Во вкладке «Fill» можно закрасить кнопку любым цветом из палитры. А если хочешь картинку — переключись на вкладку «Image»!',
-        infoNote: 'Выбирай на свой вкус: можно просто красиво покрасить кнопку одним цветом в Fill, или загрузить картинку в Image!',
-        showButtonBackgrounds: true,
-      },
-      {
-        url: './assets/aistudio/________-20261224-151449_a88ae239.jpg',
         label: 'Шаг 3',
-        shortTitle: 'В «Image» нажми «Upload files»',
-        caption: 'На вкладке «Image» нажми на строку загрузки файла → «Upload files» и выбери скачанный фон для кнопки (или для Screen1)!',
-        infoNote: 'Не забудь сначала скачать понравившийся фон для кнопки ниже, чтобы быстро загрузить его через Upload files.',
+        shortTitle: 'Кнопка Button1: Image → Upload files или Fill (цвет)',
+        caption: 'В свойстве «Background» выберем вкладку «Image» → «Upload files» и загрузим картинку (как для фона). Или перейди на вкладку «Fill» и выбери понравившийся цвет в палитре!',
+        infoNote: 'Вкладка «Image» (Картинка) ставит на кнопку узор из файла, а «Fill» (Заливка) просто красит кнопку одним красивым цветом из палитры!',
         showButtonBackgrounds: true,
       },
       {
@@ -587,14 +741,14 @@ export const HOUSES: HouseDefinition[] = [
         label: 'Шаг 4',
         shortTitle: 'Настрой шрифт и цвет текста у «Button1»',
         caption: 'При желании укрась текст кнопки: измени шрифт (Font), цвет текста (Text Color), жирность и размер шрифта (Essentials)!',
-        infoNote: 'Если кнопка тёмная — выбери белый цвет текста (#FFFFFF), чтобы надпись «Получить поздравление» светилась ярко!',
+        infoNote: '«Font» — это форма буковок, а «Text Color» — их цвет. Если кнопка тёмная, выбери белый цвет букв, чтобы надпись легко читалась!',
       },
       {
         url: './assets/aistudio/________-20261224-152018_47a683bf.jpg',
         label: 'Шаг 5',
         shortTitle: 'Выдели «Label1» и сделай текст крупнее (28–32)',
         caption: 'Выдели «Label1», выбери шрифт, выровняй текст по центру, увеличь размер шрифта (например, 28–32) и выбери цвет, который хорошо виден на фоне!',
-        infoNote: 'Обязательно проверь контраст: текст поздравления должен легко читаться поверх зимней картинки фона!',
+        infoNote: 'Здесь будет появляться само поздравление! Сделаем буквы большими (28–32) и контрастными, чтобы их было легко читать поверх зимнего фона.',
       },
     ],
     cyberons: 2,
@@ -606,7 +760,7 @@ export const HOUSES: HouseDefinition[] = [
     trimColor: '#FFF9F2',
     isEvening: true,
     hasAurora: true,
-    bearSpeech: 'Укрась кнопку картинкой или цветом, подбери красивый шрифт и сделай поздравление крупным (28–32)!',
+    bearSpeech: 'Скачай картинки здесь и загрузи их в своём проекте на сайте x.thunkable.com: укрась экран, кнопку и надпись Label1!',
     successSpeech: 'Какая красота! Твоя открытка и кнопка сияют ярче праздничной гирлянды!',
     hints: {
       l1: 'Выдели Button1 слева, затем справа нажми Background → выбери Fill (цвет) или Image → Upload files (картинка).',
@@ -656,7 +810,7 @@ export const HOUSES: HouseDefinition[] = [
         label: 'Шаг 1',
         shortTitle: 'Нажми кнопку запуска ▶ наверху справа и проверь открытку!',
         caption: 'Нажми кнопку предпросмотра в Thunkable (красная стрелка наверху справа) и покликай по кнопке «Получить поздравление» прямо на компьютере!',
-        infoNote: 'Проверь прямо на компьютере: при каждом нажатии на кнопку должно выпадать новое новогоднее поздравление, а текст должен хорошо читаться на фоне!',
+        infoNote: 'Значок ▶ запускает твою открытку как настоящее приложение прямо на компьютере! Проверь, меняются ли поздравления при каждом нажатии.',
       },
     ],
     cyberons: 2,
@@ -668,7 +822,7 @@ export const HOUSES: HouseDefinition[] = [
     trimColor: '#FFF9F2',
     isEvening: true,
     hasAurora: true,
-    bearSpeech: 'Финальная остановка! Нажми кнопку запуска наверху справа (красная стрелка) и проверь открытку прямо на компьютере!',
+    bearSpeech: 'Открой свою открытку на сайте-мастерской x.thunkable.com, нажми кнопку запуска ▶ наверху справа и проверь её прямо на компьютере!',
     successSpeech: 'Все домики сияют! Поздравляю — ты собрал(а) и проверил(а) своё приложение и заработал(а) 10 киберонов!',
     hints: {
       l1: 'Ищи кнопку предпросмотра с иконкой экрана и стрелочки ▶ наверху справа в Thunkable (на неё указывает красная стрелка).',
@@ -728,5 +882,8 @@ export function createInitialState(): QuestState {
     paletteBonusClaimed: false,
     viewedMemes: [],
     memeStyles: {},
+    memeAssignments: pickRandomMemeAssignments(),
+    grandmaBgIds: pickRandomGrandmaBgIds(),
+    buttonBgOrder: pickRandomButtonBgOrder(),
   };
 }

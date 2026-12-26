@@ -1,4 +1,4 @@
-import { createInitialState, STORAGE_KEY } from './data';
+import { createInitialState, ROAD_MEMES, STORAGE_KEY } from './data';
 import type { QuestState } from './types';
 
 let memoryFallback: QuestState | null = null;
@@ -54,9 +54,25 @@ export function loadQuestState(): QuestState {
               .reduce((sum, bh) => sum + (bh.id === 1 || bh.id === 2 ? 1 : 2), 0),
       collected: Array.isArray(parsed.collected) ? parsed.collected : [],
       loadedGreetings: Array.isArray(parsed.loadedGreetings) ? parsed.loadedGreetings : [],
-      viewedMemes: Array.isArray(parsed.viewedMemes) ? parsed.viewedMemes : [],
+      viewedMemes: Array.isArray(parsed.viewedMemes)
+        ? parsed.viewedMemes.filter((id) => ROAD_MEMES.some((m) => m.id === id))
+        : [],
       memeStyles:
         parsed.memeStyles && typeof parsed.memeStyles === 'object' ? parsed.memeStyles : {},
+      memeAssignments:
+        parsed.memeAssignments &&
+        typeof parsed.memeAssignments === 'object' &&
+        Object.values(parsed.memeAssignments).every((id) => ROAD_MEMES.some((m) => m.id === id))
+          ? parsed.memeAssignments
+          : base.memeAssignments,
+      grandmaBgIds:
+        Array.isArray(parsed.grandmaBgIds) && parsed.grandmaBgIds.length > 0
+          ? parsed.grandmaBgIds
+          : base.grandmaBgIds,
+      buttonBgOrder:
+        Array.isArray(parsed.buttonBgOrder) && parsed.buttonBgOrder.length > 0
+          ? parsed.buttonBgOrder
+          : base.buttonBgOrder,
     };
   } catch {
     return memoryFallback ?? createInitialState();

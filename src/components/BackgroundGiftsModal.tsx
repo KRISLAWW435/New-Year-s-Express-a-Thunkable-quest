@@ -1,15 +1,26 @@
 import React, { useState } from 'react';
-import { Check, Download, Gift, Sparkles, X, ZoomIn } from 'lucide-react';
+import { Check, Download, Gift, Shuffle, Sparkles, X, ZoomIn } from 'lucide-react';
 import { soundEngine } from '../audio';
-import { GRANDMA_BACKGROUNDS } from '../data';
+import { getGrandmaBackgroundsForState, GRANDMA_BACKGROUNDS } from '../data';
+import type { QuestState } from '../types';
 
 interface BackgroundGiftsModalProps {
+  state: QuestState;
+  onShuffleBackgrounds: () => void;
   onClose: () => void;
 }
 
-export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({ onClose }) => {
+export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({
+  state,
+  onShuffleBackgrounds,
+  onClose,
+}) => {
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [showAll, setShowAll] = useState(false);
   const [previewBg, setPreviewBg] = useState<(typeof GRANDMA_BACKGROUNDS)[number] | null>(null);
+
+  const randomBgs = getGrandmaBackgroundsForState(state);
+  const displayedBgs = showAll ? GRANDMA_BACKGROUNDS : randomBgs;
 
   const handleDownloadClick = (id: string) => {
     soundEngine.playTwinkle();
@@ -22,7 +33,7 @@ export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({ onCl
       className="fixed inset-0 z-[55] flex items-center justify-center bg-[#0E1E36]/80 p-3 backdrop-blur-sm sm:p-6"
       role="dialog"
       aria-modal="true"
-      aria-label="Подарок от бабушки: 4 фона для открытки"
+      aria-label="Подарок от бабушки: случайные фоны для открытки"
       onClick={onClose}
     >
       <div
@@ -30,7 +41,7 @@ export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({ onCl
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="mb-5 flex items-start justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
             <img
               src="./assets/images/gift_green_cutout.png"
@@ -40,26 +51,51 @@ export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({ onCl
             <div>
               <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3 py-0.5 text-xs font-black text-[#8A5326]">
                 <Gift className="h-3.5 w-3.5 text-[#D9900B]" />
-                <span>Подарок от бабушки и внуков!</span>
+                <span>Подарок от бабушки и внуков — с местом под текст в центре!</span>
               </div>
               <h2 className="mt-1 font-display text-2xl font-black leading-tight text-[#12294A] sm:text-3xl">
-                Выбери и скачай красивые фоны для своей открытки!
+                Твои случайные фоны для открытки!
               </h2>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Закрыть подарок"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#12294A] transition-colors hover:bg-[#E23B3B] hover:text-white cursor-pointer"
-          >
-            <X className="h-5 w-5" />
-          </button>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPop();
+                setShowAll(false);
+                onShuffleBackgrounds();
+              }}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl bg-[#F5B324] px-4 font-display text-xs font-black text-[#12294A] shadow-[0_3px_0_#B57D0C] hover:bg-[#ffc13b] cursor-pointer sm:text-sm"
+            >
+              <Shuffle className="h-4 w-4" />
+              <span>Перемешать фоны</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                soundEngine.playPop();
+                setShowAll((v) => !v);
+              }}
+              className="inline-flex min-h-[42px] items-center gap-1.5 rounded-2xl bg-white px-3.5 font-display text-xs font-black text-[#1B3A6B] ring-2 ring-[#9CC8F5] hover:bg-[#EAF4FF] cursor-pointer sm:text-sm"
+            >
+              <span>{showAll ? 'Мои 4 случайных' : `Все (${GRANDMA_BACKGROUNDS.length})`}</span>
+            </button>
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Закрыть подарок"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF4FF] text-[#12294A] transition-colors hover:bg-[#E23B3B] hover:text-white cursor-pointer"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
         </div>
 
-        {/* 4 Downloadable Wallpaper Cards */}
+        {/* Downloadable Wallpaper Cards */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {GRANDMA_BACKGROUNDS.map((bg) => {
+          {displayedBgs.map((bg) => {
             const isDone = downloadedId === bg.id;
             return (
               <div
@@ -113,7 +149,7 @@ export const BackgroundGiftsModal: React.FC<BackgroundGiftsModalProps> = ({ onCl
           <div className="flex items-start gap-2.5">
             <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#D9900B]" />
             <p className="text-sm font-bold leading-snug text-[#12294A]">
-              Потом в Thunkable выбери <strong>Screen1 → Background → Image → Upload files</strong> и загрузи любимый фон — твоя открытка станет сказочной!
+              Потом в Thunkable выбери <strong>Screen1 → Background → Image → Upload files</strong> и загрузи любимый фон — середина свободна прямо для поздравления!
             </p>
           </div>
           <button

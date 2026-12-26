@@ -1,7 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Download, Lock, Palette, Sparkles, X } from 'lucide-react';
+import { Check, Download, Lock, Palette, Sparkles, Star, X } from 'lucide-react';
 import { soundEngine } from '../audio';
-import { HOUSES, MEME_FRAMES, MEME_STICKERS, ROAD_MEMES } from '../data';
+import {
+  getMemeForHouse,
+  HOUSES,
+  MEME_FRAMES,
+  MEME_STATION_HOUSE_IDS,
+  MEME_STICKERS,
+  ROAD_MEMES,
+} from '../data';
 import type { MemeStyleConfig, QuestState } from '../types';
 
 interface MemePostcardModalProps {
@@ -21,12 +28,27 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
   const [downloaded, setDownloaded] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  const unlockedMemeIds = new Set(
-    ROAD_MEMES.filter((m) => state.houses.find((h) => h.id === m.houseId)?.passed).map((m) => m.id)
-  );
+  // Build the 4 station slots using THIS child's randomized meme assignment per station!
+  const stationSlots = MEME_STATION_HOUSE_IDS.map((houseId, idx) => {
+    const meme = getMemeForHouse(state, houseId) ?? ROAD_MEMES[idx];
+    const isUnlocked = Boolean(state.houses.find((h) => h.id === houseId)?.passed);
+    const houseName = HOUSES.find((h) => h.id === houseId)?.resident ?? '';
+    return {
+      stationIndex: idx + 1,
+      houseId,
+      houseName,
+      meme,
+      isUnlocked,
+    };
+  });
 
-  const meme = ROAD_MEMES.find((m) => m.id === selectedId) ?? ROAD_MEMES[0];
-  const houseName = HOUSES.find((h) => h.id === meme.houseId)?.resident ?? '';
+  const activeSlot =
+    stationSlots.find((s) => s.meme.id === selectedId) ??
+    stationSlots.find((s) => s.isUnlocked) ??
+    stationSlots[0];
+
+  const meme = ROAD_MEMES.find((m) => m.id === selectedId) ?? activeSlot.meme;
+  const houseName = activeSlot.houseName;
 
   const defaultNote = state.childName.trim()
     ? `С Новым годом! От ${state.childName.trim()} 🎄`
@@ -34,8 +56,8 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
 
   const savedStyle = state.memeStyles?.[meme.id];
   const currentStyle: MemeStyleConfig = {
-    frameId: savedStyle?.frameId ?? MEME_FRAMES[meme.number % MEME_FRAMES.length].id,
-    stickerId: savedStyle?.stickerId ?? MEME_STICKERS[meme.number % MEME_STICKERS.length].id,
+    frameId: savedStyle?.frameId ?? MEME_FRAMES[activeSlot.stationIndex % MEME_FRAMES.length].id,
+    stickerId: savedStyle?.stickerId ?? MEME_STICKERS[activeSlot.stationIndex % MEME_STICKERS.length].id,
     note: savedStyle?.note ?? defaultNote,
   };
 
@@ -64,10 +86,10 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
       });
 
       const imgW = img.naturalWidth || 800;
-      const imgH = img.naturalHeight || 1000;
-      const pad = Math.round(imgW * 0.08);
-      const headerH = Math.round(imgW * 0.13);
-      const footerH = Math.round(imgW * 0.16);
+      const imgH = img.naturalHeight || 900;
+      const pad = Math.round(imgW * 0.085);
+      const headerH = Math.round(imgW * 0.14);
+      const footerH = Math.round(imgW * 0.17);
       const canvasW = imgW + pad * 2;
       const canvasH = imgH + pad + headerH + footerH;
 
@@ -81,38 +103,30 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
       ctx.fillStyle = frame.canvasBg;
       ctx.fillRect(0, 0, canvasW, canvasH);
 
-      // Outer festive border
-      const bw = Math.max(10, Math.round(imgW * 0.018));
+      // Outer festive border only
+      const bw = Math.max(12, Math.round(imgW * 0.02));
       ctx.strokeStyle = frame.canvasBorder;
       ctx.lineWidth = bw;
       ctx.strokeRect(bw / 2, bw / 2, canvasW - bw, canvasH - bw);
 
-      // Inner accent dashed trim
-      ctx.save();
-      ctx.strokeStyle = frame.canvasStripe;
-      ctx.lineWidth = Math.max(3, Math.round(bw * 0.35));
-      ctx.setLineDash([16, 12]);
-      ctx.strokeRect(bw * 1.8, bw * 1.8, canvasW - bw * 3.6, canvasH - bw * 3.6);
-      ctx.restore();
-
       // Top postcard header
       ctx.fillStyle = frame.textColor;
-      ctx.font = `900 ${Math.round(imgW * 0.045)}px Nunito, sans-serif`;
+      ctx.font = `900 ${Math.round(imgW * 0.044)}px Nunito, sans-serif`;
       ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(`Открытка-мем #${meme.number} · ${meme.title}`, pad, headerH * 0.56);
+      ctx.fillText(`Открытка #${activeSlot.stationIndex} · ${meme.title}`, pad, headerH * 0.56);
 
       // Top right stamp emoji
-      ctx.font = `${Math.round(imgW * 0.065)}px sans-serif`;
+      ctx.font = `${Math.round(imgW * 0.068)}px sans-serif`;
       ctx.textAlign = 'right';
       ctx.fillText(sticker.emoji, canvasW - pad, headerH * 0.56);
 
-      // Meme image centered cleanly without covering meme text
+      // Meme image
       ctx.drawImage(img, pad, headerH, imgW, imgH);
 
       // Footer corner stickers + child signature note
       const footerCenterY = headerH + imgH + footerH * 0.5;
-      ctx.font = `${Math.round(imgW * 0.06)}px sans-serif`;
+      ctx.font = `${Math.round(imgW * 0.062)}px sans-serif`;
       ctx.textAlign = 'left';
       ctx.fillText(sticker.emoji, pad, footerCenterY);
       ctx.textAlign = 'right';
@@ -159,11 +173,11 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
         className="relative max-h-[94vh] w-full max-w-5xl overflow-y-auto rounded-[32px] border-[5px] border-[#9CC8F5] bg-gradient-to-b from-[#FFFDF9] via-[#F2F8FF] to-[#E2F0FF] p-4 text-[#12294A] shadow-2xl sm:p-7"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top bar: unboxed metadata + close */}
+        {/* Top bar */}
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-extrabold text-[#1B3A6B]">
-              <span>Открытка-мем {meme.number} из {ROAD_MEMES.length}</span>
+              <span>Секретная открытка {activeSlot.stationIndex} из {stationSlots.length}</span>
               <span aria-hidden="true">·</span>
               <span>Станция: {houseName}</span>
             </div>
@@ -184,80 +198,93 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
           </button>
         </div>
 
-        {/* Album switcher across all 4 road memes */}
+        {/* Album switcher across THIS child's 4 randomized station envelopes */}
         <div
           className="mb-5 flex flex-wrap items-center gap-2 rounded-2xl bg-[#EAF4FF] p-1.5"
           role="tablist"
           aria-label="Коллекция открыток-мемов"
         >
-          {ROAD_MEMES.map((m) => {
-            const isUnlocked = unlockedMemeIds.has(m.id);
-            const isActive = m.id === meme.id;
-            const mHouse = HOUSES.find((h) => h.id === m.houseId)?.resident ?? '';
+          {stationSlots.map((slot) => {
+            const isActive = slot.meme.id === meme.id;
             return (
               <button
-                key={m.id}
+                key={slot.houseId}
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                disabled={!isUnlocked}
+                disabled={!slot.isUnlocked}
                 onClick={() => {
                   soundEngine.playCopy();
-                  setSelectedId(m.id);
+                  setSelectedId(slot.meme.id);
                 }}
                 className={`inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-xl px-3 py-1.5 font-display text-xs font-black whitespace-nowrap transition-colors sm:text-sm ${
-                  !isUnlocked
+                  !slot.isUnlocked
                     ? 'cursor-not-allowed text-[#6B86A8] opacity-65'
                     : isActive
                       ? 'bg-[#12294A] text-[#FFF9F2] shadow cursor-pointer'
                       : 'text-[#12294A] hover:bg-white/80 cursor-pointer'
                 }`}
                 title={
-                  isUnlocked
-                    ? m.title
-                    : `Откроется после задания «${mHouse}»`
+                  slot.isUnlocked
+                    ? slot.meme.title
+                    : `Откроется после задания «${slot.houseName}»`
                 }
               >
-                {isUnlocked ? (
+                {slot.isUnlocked ? (
                   <Sparkles className="h-3.5 w-3.5 shrink-0 text-[#F5B324]" />
                 ) : (
                   <Lock className="h-3.5 w-3.5 shrink-0" />
                 )}
-                <span>Мем #{m.number}</span>
+                <span>Конверт #{slot.stationIndex}</span>
               </button>
             );
           })}
         </div>
 
-        {/* 2-Column Studio: Decorated Postcard Preview + Decoration Controls */}
+        {/* 2-Column Studio: Richly Decorated Festive Postcard Preview + Controls */}
         <div className="grid items-start gap-6 lg:grid-cols-[1.08fr_0.92fr]">
           {/* Left: Styled Holiday Meme Postcard */}
           <div className="flex justify-center">
             <div
-              className="relative w-full max-w-[440px] rounded-[28px] p-4 shadow-[0_20px_48px_rgba(18,41,74,0.22)] transition-all duration-200 sm:p-5"
+              className="relative w-full max-w-[440px] rounded-[28px] p-4 shadow-[0_24px_54px_rgba(18,41,74,0.28)] transition-all duration-200 sm:p-5"
               style={{
                 background: frame.outerBg,
                 border: `5px solid ${frame.borderColor}`,
               }}
             >
-              {/* Festive top postcard header & stamp */}
-              <div className="mb-3 flex items-center justify-between gap-2">
+
+              {/* Corner golden sparkles */}
+              <Star
+                aria-hidden="true"
+                className="absolute -left-2.5 -top-2.5 h-7 w-7 fill-[#F5B324] text-[#FFF9F2] drop-shadow-md"
+              />
+              <Star
+                aria-hidden="true"
+                className="absolute -bottom-2.5 -right-2.5 h-7 w-7 fill-[#F5B324] text-[#FFF9F2] drop-shadow-md"
+              />
+
+              {/* Festive top postcard header & wax stamp */}
+              <div className="relative z-10 mb-3 flex items-center justify-between gap-2 px-1">
                 <div className="min-w-0">
                   <div
-                    className="truncate font-display text-sm font-black sm:text-base"
-                    style={{ color: frame.textColor }}
+                    className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-black shadow-sm"
+                    style={{
+                      backgroundColor: frame.accentBg,
+                      color: frame.accentText,
+                    }}
                   >
-                    Открытка-мем #{meme.number}
+                    <Sparkles className="h-3 w-3" />
+                    <span>Новогодний экспресс · 2026</span>
                   </div>
                   <div
-                    className="text-[11px] font-bold opacity-80"
+                    className="mt-1 truncate font-display text-base font-black sm:text-lg"
                     style={{ color: frame.textColor }}
                   >
-                    Новогодний экспресс · 2026
+                    {meme.title}
                   </div>
                 </div>
                 <div
-                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-2xl shadow-md"
+                  className="flex h-13 w-13 shrink-0 items-center justify-center rounded-2xl border-2 border-white/80 text-2xl shadow-lg rotate-6"
                   style={{
                     backgroundColor: frame.accentBg,
                     color: frame.accentText,
@@ -268,10 +295,10 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
                 </div>
               </div>
 
-              {/* Crisp unobstructed meme image */}
-              <div className="overflow-hidden rounded-2xl border-2 border-white/80 bg-[#12294A] shadow-md">
+              {/* Full uncropped meme image — zero inner border or clipping */}
+              <div className="relative z-10 flex justify-center">
                 {imgError ? (
-                  <div className="flex aspect-[3/4] flex-col items-center justify-center gap-2 p-6 text-center text-[#FFF9F2]">
+                  <div className="flex aspect-[4/4] w-full flex-col items-center justify-center gap-2 bg-[#12294A] p-6 text-center text-[#FFF9F2]">
                     <span className="text-4xl">{sticker.emoji}</span>
                     <span className="font-display text-lg font-black">{meme.title}</span>
                     <span className="text-xs opacity-80">{meme.subtitle}</span>
@@ -282,13 +309,13 @@ export const MemePostcardModal: React.FC<MemePostcardModalProps> = ({
                     alt={meme.title}
                     referrerPolicy="no-referrer"
                     onError={() => setImgError(true)}
-                    className="block max-h-[50vh] w-full object-contain"
+                    className="mx-auto block max-h-[52vh] w-auto max-w-full object-contain shadow-md"
                   />
                 )}
               </div>
 
-              {/* Bottom personal postcard signature strip with corner stickers */}
-              <div className="mt-3.5 flex items-center justify-between gap-2 px-1">
+              {/* Bottom personal postcard signature ribbon with corner stickers */}
+              <div className="relative z-10 mt-3.5 flex items-center justify-between gap-2 rounded-2xl bg-white/22 px-3 py-2 backdrop-blur-xs">
                 <span className="text-xl select-none" aria-hidden="true">
                   {sticker.emoji}
                 </span>

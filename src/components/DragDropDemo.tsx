@@ -178,7 +178,7 @@ export const DragDropDemo: React.FC<DragDropDemoProps> = ({
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF3D6] px-3 py-1 text-xs font-black text-[#8A5326] ring-1 ring-[#F5B324]">
           <Hand className="h-3.5 w-3.5" />
-          <span>Зажми мышкой и тяни →</span>
+          <span>Пример: зажми и тяни → (повтори в Thunkable)</span>
         </span>
       </div>
 
@@ -188,64 +188,66 @@ export const DragDropDemo: React.FC<DragDropDemoProps> = ({
         className="relative grid grid-cols-1 items-center gap-4 md:grid-cols-[1fr_auto_1fr] md:gap-3 lg:gap-6"
       >
         {/* LEFT SCREEN: Basic panel */}
-        <div className="flex flex-col items-center gap-1.5">
-          <div className="flex w-full items-center justify-between px-1">
-            <span className="rounded-lg bg-[#EAF4FF] px-2.5 py-1 font-display text-xs font-black text-[#12294A] sm:text-sm">
-              {leftTitle}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                onZoomImage({
-                  url: leftUrl,
-                  label: leftTitle,
-                  caption: 'Здесь лежат Button (кнопка) и Label (надпись).',
-                })
-              }
-              className="inline-flex items-center gap-1 rounded-lg bg-[#12294A]/10 px-2 py-1 text-[11px] font-bold text-[#12294A] hover:bg-[#2F80ED] hover:text-white cursor-pointer"
-              aria-label="Увеличить левую панель"
-            >
-              <ZoomIn className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <div className="flex justify-center">
+          <div className="inline-flex w-fit max-w-full flex-col items-stretch gap-1.5">
+            <div className="flex w-full items-center justify-between gap-2 px-0.5">
+              <span className="rounded-lg bg-[#EAF4FF] px-2.5 py-1 font-display text-xs font-black text-[#12294A] sm:text-sm">
+                {leftTitle}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onZoomImage({
+                    url: leftUrl,
+                    label: leftTitle,
+                    caption: 'Здесь в мастерской Thunkable лежат Button (кнопка) и Label (надпись).',
+                  })
+                }
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#12294A]/10 px-2 py-1 text-[11px] font-bold text-[#12294A] hover:bg-[#2F80ED] hover:text-white cursor-pointer"
+                aria-label="Увеличить левую панель"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-          <div className="relative overflow-hidden rounded-2xl border-2 border-[#CFE6FF] bg-white shadow-[0_10px_28px_rgba(18,41,74,0.12)]">
-            <img
-              src={leftUrl}
-              alt={leftTitle}
-              referrerPolicy="no-referrer"
-              draggable={false}
-              onLoad={() => measure(activeItem)}
-              className="block max-h-[42vh] w-auto max-w-full object-contain sm:max-h-[46vh]"
-            />
+            <div className="relative overflow-hidden rounded-2xl border-2 border-[#CFE6FF] bg-white shadow-[0_10px_28px_rgba(18,41,74,0.12)]">
+              <img
+                src={leftUrl}
+                alt={leftTitle}
+                referrerPolicy="no-referrer"
+                draggable={false}
+                onLoad={() => measure(activeItem)}
+                className="block max-h-[48vh] w-auto max-w-full object-contain sm:max-h-[54vh]"
+              />
 
-            {/* Clickable & highlighted Button tile */}
-            <button
-              ref={srcButtonRef}
-              type="button"
-              onClick={() => handleSelectItem('button')}
-              aria-label="Показать перетаскивание Button"
-              className={`absolute rounded-lg transition-all cursor-pointer ${
-                activeItem === 'button'
-                  ? 'border-[3px] border-[#2F80ED] bg-[#2F80ED]/16 shadow-[0_0_0_4px_rgba(47,128,237,0.28)]'
-                  : 'border-2 border-dashed border-[#2F80ED]/45 hover:bg-[#2F80ED]/10'
-              }`}
-              style={{ left: '5.5%', top: '16%', width: '29%', height: '22%' }}
-            />
+              {/* Clickable & highlighted Button tile */}
+              <button
+                ref={srcButtonRef}
+                type="button"
+                onClick={() => handleSelectItem('button')}
+                aria-label="Показать перетаскивание Button"
+                className={`absolute rounded-lg transition-all cursor-pointer ${
+                  activeItem === 'button'
+                    ? 'border-[3px] border-[#2F80ED] bg-[#2F80ED]/16 shadow-[0_0_0_4px_rgba(47,128,237,0.28)]'
+                    : 'border-2 border-dashed border-[#2F80ED]/45 hover:bg-[#2F80ED]/10'
+                }`}
+                style={{ left: '5.5%', top: '16%', width: '29%', height: '22%' }}
+              />
 
-            {/* Clickable & highlighted Label tile */}
-            <button
-              ref={srcLabelRef}
-              type="button"
-              onClick={() => handleSelectItem('label')}
-              aria-label="Показать перетаскивание Label"
-              className={`absolute rounded-lg transition-all cursor-pointer ${
-                activeItem === 'label'
-                  ? 'border-[3px] border-[#2E7D5B] bg-[#2E7D5B]/16 shadow-[0_0_0_4px_rgba(46,125,91,0.28)]'
-                  : 'border-2 border-dashed border-[#2E7D5B]/45 hover:bg-[#2E7D5B]/10'
-              }`}
-              style={{ left: '36%', top: '16%', width: '29%', height: '22%' }}
-            />
+              {/* Clickable & highlighted Label tile */}
+              <button
+                ref={srcLabelRef}
+                type="button"
+                onClick={() => handleSelectItem('label')}
+                aria-label="Показать перетаскивание Label"
+                className={`absolute rounded-lg transition-all cursor-pointer ${
+                  activeItem === 'label'
+                    ? 'border-[3px] border-[#2E7D5B] bg-[#2E7D5B]/16 shadow-[0_0_0_4px_rgba(46,125,91,0.28)]'
+                    : 'border-2 border-dashed border-[#2E7D5B]/45 hover:bg-[#2E7D5B]/10'
+                }`}
+                style={{ left: '36%', top: '16%', width: '29%', height: '22%' }}
+              />
+            </div>
           </div>
         </div>
 
@@ -261,35 +263,36 @@ export const DragDropDemo: React.FC<DragDropDemoProps> = ({
         </div>
 
         {/* RIGHT SCREEN: Phone Canvas */}
-        <div className="flex flex-col items-center gap-1.5">
-          <div className="flex w-full items-center justify-between px-1">
-            <span className="rounded-lg bg-[#EAF7EE] px-2.5 py-1 font-display text-xs font-black text-[#175C2A] sm:text-sm">
-              {rightTitle}
-            </span>
-            <button
-              type="button"
-              onClick={() =>
-                onZoomImage({
-                  url: rightUrl,
-                  label: rightTitle,
-                  caption: 'Вот так Label и Button должны оказаться на экране телефона!',
-                })
-              }
-              className="inline-flex items-center gap-1 rounded-lg bg-[#12294A]/10 px-2 py-1 text-[11px] font-bold text-[#12294A] hover:bg-[#2F80ED] hover:text-white cursor-pointer"
-              aria-label="Увеличить экран телефона"
-            >
-              <ZoomIn className="h-3.5 w-3.5" />
-            </button>
-          </div>
+        <div className="flex justify-center">
+          <div className="inline-flex w-fit max-w-full flex-col items-stretch gap-1.5">
+            <div className="flex w-full items-center justify-between gap-2 px-0.5">
+              <span className="rounded-lg bg-[#EAF7EE] px-2.5 py-1 font-display text-xs font-black text-[#175C2A] sm:text-sm">
+                {rightTitle}
+              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  onZoomImage({
+                    url: rightUrl,
+                    label: rightTitle,
+                    caption: 'Вот так Label и Button должны оказаться на экране телефона в мастерской Thunkable!',
+                  })
+                }
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#12294A]/10 px-2 py-1 text-[11px] font-bold text-[#12294A] hover:bg-[#2F80ED] hover:text-white cursor-pointer"
+                aria-label="Увеличить экран телефона"
+              >
+                <ZoomIn className="h-3.5 w-3.5" />
+              </button>
+            </div>
 
-          <div className="relative overflow-hidden rounded-2xl border-2 border-[#CFE6FF] bg-[#EDF2FA] shadow-[0_10px_28px_rgba(18,41,74,0.12)]">
+            <div className="relative overflow-hidden rounded-2xl border-2 border-[#CFE6FF] bg-[#EDF2FA] shadow-[0_10px_28px_rgba(18,41,74,0.12)]">
             <img
               src={rightUrl}
               alt={rightTitle}
               referrerPolicy="no-referrer"
               draggable={false}
               onLoad={() => measure(activeItem)}
-              className="block max-h-[42vh] w-auto max-w-full object-contain sm:max-h-[46vh]"
+              className="block max-h-[48vh] w-auto max-w-full object-contain sm:max-h-[54vh]"
             />
 
             {/* Target Label box overlay */}
@@ -330,6 +333,7 @@ export const DragDropDemo: React.FC<DragDropDemoProps> = ({
                   <Check className="h-3 w-3" /> Готово!
                 </span>
               )}
+            </div>
             </div>
           </div>
         </div>

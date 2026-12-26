@@ -7,12 +7,19 @@ import {
   Download,
   ExternalLink,
   HelpCircle,
+  Lightbulb,
+  Mail,
   RotateCcw,
-  Snowflake,
+  Shuffle,
   Sparkles,
   X,
 } from 'lucide-react';
-import { BUTTON_BACKGROUNDS, GRANDMA_BACKGROUNDS, ROAD_MEMES, VERBATIM_GREETINGS } from '../data';
+import {
+  getButtonBackgroundsForState,
+  getGrandmaBackgroundsForState,
+  getMemeForHouse,
+  VERBATIM_GREETINGS,
+} from '../data';
 import { soundEngine } from '../audio';
 import type { HouseDefinition, MonitorMode, QuestState, ScreenshotId } from '../types';
 import { DragDropDemo } from './DragDropDemo';
@@ -56,6 +63,8 @@ interface TaskModalProps {
   onToggleGreeting: (greeting: string) => void;
   onSelectPalette: (paletteId: string) => void;
   onPostcardTap: () => string;
+  onShuffleGrandmaBgs?: () => void;
+  onShuffleButtonBgs?: () => void;
   onCompleteHouse: () => void;
   onGoNext: () => void;
   onZoomRealImage: (img: { url: string; label: string; caption: string }) => void;
@@ -84,6 +93,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   onToggleGreeting,
   onSelectPalette,
   onPostcardTap,
+  onShuffleGrandmaBgs,
+  onShuffleButtonBgs,
   onCompleteHouse,
   onGoNext,
   onZoomRealImage,
@@ -139,6 +150,10 @@ export const TaskModal: React.FC<TaskModalProps> = ({
     : null;
   const activeCopyValue = activeReal?.copyValue ?? activeRename?.copyValue ?? null;
   const activeCopyLabel = activeReal?.copyLabel ?? activeRename?.copyLabel ?? 'Скопировать';
+  const activeInfoNote =
+    hasDragDemo && stepIdx === 0
+      ? house.dragDemo?.infoNote ?? null
+      : activeRename?.infoNote ?? activeReal?.infoNote ?? null;
   const isResultSlide =
     !hasRealShots && !hasDragDemo && !hasRenameSteps && stepIdx >= house.screenshots.length;
   const activeShot: ScreenshotId = isResultSlide
@@ -250,51 +265,125 @@ export const TaskModal: React.FC<TaskModalProps> = ({
       </header>
 
       {/* FULL-SCREEN MAIN STAGE */}
-      <main className="relative z-10 flex min-h-0 flex-1 flex-col justify-between overflow-y-auto px-4 pb-4 pt-4 sm:px-8 sm:pt-5">
-        <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col gap-4">
-          {/* HUGE KID-FRIENDLY HEADLINE */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="font-display text-2xl font-black leading-tight text-[#12294A] sm:text-4xl">
-              {mode === 'task' && !isIntroVisible && (
-                <span className="mr-3 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#E23B3B] align-middle text-xl text-white shadow sm:h-12 sm:w-12 sm:text-2xl">
-                  {stepIdx + 1}
-                </span>
-              )}
-              {headline}
-            </h1>
+      <main className="relative z-10 flex min-h-0 flex-1 flex-col overflow-y-auto px-4 pb-5 pt-3 sm:px-7 sm:pt-4">
+        <div className="mx-auto flex w-full max-w-[1380px] flex-1 flex-col gap-3">
+          {/* SINGLE CLEAN TOP BAR: Step Title + Bear Task Prompt + All Action Buttons */}
+          {mode !== 'delivery' && !isIntroVisible && (
+            <div className="flex flex-col items-stretch justify-between gap-3 rounded-3xl bg-[#12294A] px-4 py-3 text-[#FFF9F2] shadow-lg lg:flex-row lg:items-center lg:px-5">
+              <div className="flex min-w-0 items-center gap-3">
+                <img
+                  src={BEAR_CUTOUT}
+                  alt="Мишка-наставник"
+                  referrerPolicy="no-referrer"
+                  className="bear-sticker hidden h-14 w-auto shrink-0 object-contain sm:block"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {mode === 'task' && (
+                      <span className="inline-flex h-6 min-w-[24px] items-center justify-center rounded-lg bg-[#E23B3B] px-1.5 font-display text-xs font-black text-white">
+                        {stepIdx + 1}/{totalSlides}
+                      </span>
+                    )}
+                    <h1 className="font-display text-base font-black leading-tight text-[#FFF9F2] sm:text-xl">
+                      {headline}
+                    </h1>
+                  </div>
+                  <p className="mt-1 text-sm font-semibold leading-snug text-[#DCEEFF] sm:text-base">
+                    {mode === 'quiz'
+                      ? house.id === 3
+                        ? 'Поиграем! Соедини блоки как конструктор и проверь кнопку на телефончике!'
+                        : house.id === 4
+                          ? 'Поиграем! Выбери 3 тёплых поздравления для бабушки и внуков — можно добавить и своё!'
+                          : house.id === 5
+                            ? 'Поиграем! Выбери краски открытки, фон для кнопки (цвет Fill или картинку Image) и наклейку!'
+                            : house.id === 6
+                              ? 'Нажми на кнопку на открытке 3 раза и проверь, как меняются поздравления!'
+                              : hintText ?? house.bearSpeech
+                      : hintText
+                        ? `Подсказка ${hintLevel}/3: ${hintText}`
+                        : activeRename?.caption ??
+                          activeReal?.caption ??
+                          (isResultSlide ? house.resultCaption : house.bearSpeech)}
+                  </p>
+                </div>
+              </div>
 
-            {/* Big quick action right beside headline (Open Thunkable / Copy Name) */}
-            {mode === 'task' && !isIntroVisible && house.externalLink && stepIdx === 0 && (
-              <a
-                href={house.externalLink.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex min-h-[52px] items-center gap-2 rounded-2xl bg-[#2F80ED] px-6 font-display text-base font-black text-white shadow-[0_5px_0_#1A56B0] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 sm:text-lg"
-              >
-                <span>{house.externalLink.label}</span>
-                <ExternalLink className="h-5 w-5" />
-              </a>
-            )}
-
-            {mode === 'task' && !isIntroVisible && activeCopyValue && (
-              <button
-                type="button"
-                onClick={() => handleCopyLocal(activeCopyValue, activeCopyLabel)}
-                className={`inline-flex min-h-[52px] items-center gap-2 rounded-2xl px-6 font-display text-base font-black shadow-md cursor-pointer sm:text-lg ${
-                  copiedText === activeCopyValue
-                    ? 'bg-[#34A853] text-white'
-                    : 'bg-[#F5B324] text-[#12294A] shadow-[0_5px_0_#B57D0C]'
-                }`}
-              >
-                {copiedText === activeCopyValue ? (
-                  <Check className="h-5 w-5" />
-                ) : (
-                  <Copy className="h-5 w-5" />
+              <div className="flex shrink-0 flex-wrap items-center justify-end gap-2">
+                {mode === 'task' && (
+                  <a
+                    href={house.externalLink?.url ?? 'https://x.thunkable.com/'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-white px-4 font-display text-sm font-black text-[#12294A] shadow-sm hover:bg-[#EAF4FF]"
+                  >
+                    <span>Открыть мастерскую Thunkable</span>
+                    <ExternalLink className="h-4 w-4 text-[#2F80ED]" />
+                  </a>
                 )}
-                <span>{copiedText === activeCopyValue ? 'Скопировано!' : activeCopyLabel}</span>
-              </button>
-            )}
-          </div>
+
+                {mode === 'task' && activeCopyValue && (
+                  <button
+                    type="button"
+                    onClick={() => handleCopyLocal(activeCopyValue, activeCopyLabel)}
+                    className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-xl px-4 font-display text-sm font-black cursor-pointer ${
+                      copiedText === activeCopyValue
+                        ? 'bg-[#34A853] text-white'
+                        : 'bg-[#FFF3D6] text-[#12294A] hover:bg-[#FFE4A0]'
+                    }`}
+                  >
+                    {copiedText === activeCopyValue ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                    <span>{copiedText === activeCopyValue ? 'Скопировано!' : activeCopyLabel}</span>
+                  </button>
+                )}
+
+                {mode === 'task' && stepIdx > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#1B3A6B] px-4 font-display text-sm font-black text-[#FFF9F2] ring-1 ring-[#9CC8F5]/45 hover:bg-[#274B85] cursor-pointer"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>Назад</span>
+                  </button>
+                )}
+
+                <button
+                  type="button"
+                  onClick={onNeedHint}
+                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#F5B324] px-4 font-display text-sm font-black text-[#12294A] shadow-[0_3px_0_#B57D0C] hover:bg-[#ffc038] cursor-pointer"
+                >
+                  <HelpCircle className="h-4 w-4" />
+                  <span>Помощь</span>
+                </button>
+
+                {mode === 'task' && !isLastSlide ? (
+                  <button
+                    type="button"
+                    data-mitten-target="modal-next"
+                    onClick={() => setStepIdx((i) => Math.min(totalSlides - 1, i + 1))}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#2F80ED] px-5 font-display text-sm font-black text-white shadow-[0_3px_0_#1A56B0] hover:bg-[#1E6ED9] cursor-pointer sm:text-base"
+                  >
+                    <span>Дальше</span>
+                    <ArrowRight className="h-4.5 w-4.5" />
+                  </button>
+                ) : mode === 'task' ? (
+                  <button
+                    type="button"
+                    data-mitten-target="modal-done"
+                    onClick={onStartQuiz}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[#34A853] px-6 font-display text-sm font-black text-white shadow-[0_3px_0_#1E7535] hover:bg-[#2B9348] cursor-pointer sm:text-base"
+                  >
+                    <Check className="h-4.5 w-4.5" />
+                    <span>Я сделал(а)!</span>
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          )}
 
           {/* CENTER: GIANT VISUAL / QUIZ / CELEBRATION */}
           {mode === 'delivery' ? (
@@ -404,15 +493,15 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       </h2>
                     </div>
 
-                    {/* Bonus teaser: Grandma's 4 gift card backgrounds waiting on the map! */}
+                    {/* Bonus teaser: Grandma's 4 randomized gift card backgrounds waiting on the map! */}
                     {house.id === 4 && (
                       <div className="mt-2 flex flex-col items-center gap-2 rounded-3xl bg-[#FFF6DF] px-5 py-3.5 shadow-md ring-2 ring-[#F5B324]">
                         <div className="flex items-center gap-2 text-sm font-black text-[#8A5326]">
                           <Sparkles className="h-4 w-4 text-[#D9900B]" />
-                          <span>Подарок на карте: 4 зимних фона — выберешь и скачаешь прямо сейчас!</span>
+                          <span>Подарок на карте: 4 случайных фона с местом для текста — выберешь и скачаешь!</span>
                         </div>
                         <div className="flex items-center justify-center gap-2.5">
-                          {GRANDMA_BACKGROUNDS.map((bg) => (
+                          {getGrandmaBackgroundsForState(state).map((bg) => (
                             <img
                               key={bg.id}
                               src={bg.url}
@@ -424,24 +513,21 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                       </div>
                     )}
 
-                    {/* Bonus teaser: Cat Meme Postcard unlocked along the road! */}
+                    {/* Bonus teaser: Sealed Envelope (meme image hidden until opened!) */}
                     {(() => {
-                      const unlockedMeme = ROAD_MEMES.find((m) => m.houseId === house.id);
+                      const unlockedMeme = getMemeForHouse(state, house.id);
                       if (!unlockedMeme) return null;
                       return (
-                        <div className="mt-2 flex items-center gap-3.5 rounded-3xl bg-[#EAF4FF] px-4 py-3 text-left shadow-md ring-2 ring-[#2F80ED]">
-                          <img
-                            src={unlockedMeme.imageUrl}
-                            alt={unlockedMeme.title}
-                            referrerPolicy="no-referrer"
-                            className="h-16 w-14 shrink-0 rounded-xl border-2 border-white object-cover shadow"
-                          />
+                        <div className="mt-2 flex items-center gap-3.5 rounded-3xl bg-[#FFF3D6] px-5 py-3 text-left shadow-md ring-2 ring-[#E23B3B]">
+                          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E23B3B] text-white shadow-md">
+                            <Mail className="h-7 w-7" />
+                          </div>
                           <div>
-                            <div className="text-xs font-black text-[#2F80ED]">
-                              Открытка-мем #{unlockedMeme.number} получена по дороге!
+                            <div className="text-xs font-black uppercase tracking-wide text-[#E23B3B]">
+                              На карте ждёт конверт со снежинкой!
                             </div>
                             <div className="font-display text-base font-black text-[#12294A]">
-                              «{unlockedMeme.title}» — сейчас откроем и красиво оформим!
+                              На карте дороги появится запечатанный конверт — открой его, если хочешь!
                             </div>
                           </div>
                         </div>
@@ -467,6 +553,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
                 <button
                   type="button"
+                  data-mitten-target="delivery-next"
                   onClick={onGoNext}
                   className="mt-7 inline-flex min-h-[62px] items-center gap-3 rounded-2xl bg-[#E23B3B] px-11 font-display text-2xl font-black text-white shadow-[0_6px_0_#9E2121] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
                 >
@@ -526,6 +613,8 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 {house.id === 5 && (
                   <DecorateCardGame
                     paletteId={state.palette}
+                    buttonBackgrounds={getButtonBackgroundsForState(state, 4)}
+                    onShuffleButtonBgs={onShuffleButtonBgs}
                     onSelectPalette={onSelectPalette}
                     onComplete={onCompleteHouse}
                   />
@@ -608,7 +697,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
                       {feedbackMsg && (
                         <div className="mt-5 rounded-2xl bg-[#FFF3D6] px-5 py-3 text-base font-black text-[#8A5326] ring-2 ring-[#F5B324]">
-                          {feedbackMsg} {wrongCount >= 2 ? 'Смотри подсказку мишки внизу!' : ''}
+                          {feedbackMsg} {wrongCount >= 2 ? 'Смотри подсказку мишки наверху!' : ''}
                         </div>
                       )}
                     </>
@@ -648,6 +737,7 @@ export const TaskModal: React.FC<TaskModalProps> = ({
 
                   <button
                     type="button"
+                    data-mitten-target="intro-cta"
                     onClick={() => {
                       soundEngine.playPop();
                       setShowIntro(false);
@@ -660,225 +750,325 @@ export const TaskModal: React.FC<TaskModalProps> = ({
                 </div>
               </div>
             </div>
-          ) : (
-            /* HUGE ONE-PICTURE-AT-A-TIME FESTIVE NEW YEAR DISPLAY WITH MAGIC LOUPE / DRAG DEMO */
-            <div className="relative flex min-h-[360px] flex-1 flex-col overflow-visible rounded-[34px] border-[6px] border-[#CFE6FF] bg-gradient-to-b from-[#1B3A6B] via-[#264E8A] to-[#1B3A6B] p-2.5 shadow-[0_22px_56px_rgba(14,30,54,0.28)] sm:min-h-[440px] sm:p-3.5">
-              {/* Festive top twinkle lights garland */}
-              <div className="mb-2 flex items-center justify-between px-4" aria-hidden="true">
-                <Snowflake className="h-4 w-4 text-[#CFE6FF]/80" />
-                <div className="flex flex-1 items-center justify-evenly px-3">
-                  {['#E23B3B', '#F5B324', '#34A853', '#2F80ED', '#F5B324', '#E23B3B', '#34A853', '#D64B8A'].map(
-                    (c, i) => (
-                      <span
-                        key={i}
-                        className="anim-bulb h-2.5 w-2.5 rounded-full ring-1 ring-[#FFF9F2]/75"
-                        style={{
-                          backgroundColor: c,
-                          boxShadow: `0 0 8px ${c}`,
-                          animationDelay: `${i * 0.25}s`,
-                        }}
-                      />
-                    )
-                  )}
-                </div>
-                <Snowflake className="h-4 w-4 text-[#CFE6FF]/80" />
-              </div>
+          ) : (() => {
+            const hasSidePicker =
+              Boolean(activeReal?.showGrandmaBackgrounds) ||
+              Boolean(activeReal?.showButtonBackgrounds) ||
+              (hasRealShots ? Boolean(activeReal?.showGreetingBuilder) : Boolean(house.showGreetingBuilder));
 
-              {/* Clean bright inner display screen */}
-              <div className="relative flex flex-1 items-center justify-center overflow-visible rounded-[24px] bg-[#FFFDF9] p-3 shadow-[inset_0_2px_12px_rgba(18,41,74,0.12)] sm:p-4">
-                {activeRename ? (
-                  <RenameDemo
-                    url={activeRename.url}
-                    objectName={activeRename.objectName}
-                    caption={activeRename.caption}
-                    selectBox={activeRename.selectBox}
-                    inputBox={activeRename.inputBox}
-                    reducedMotion={state.settings.motion}
-                    onClickFullscreen={() =>
-                      onZoomRealImage({
-                        url: activeRename.url,
-                        label: activeRename.shortTitle,
-                        caption: activeRename.caption,
-                      })
-                    }
-                  />
-                ) : house.dragDemo ? (
-                  <DragDropDemo
-                    leftUrl={house.dragDemo.leftUrl}
-                    rightUrl={house.dragDemo.rightUrl}
-                    leftTitle={house.dragDemo.leftTitle}
-                    rightTitle={house.dragDemo.rightTitle}
-                    reducedMotion={state.settings.motion}
-                    onZoomImage={onZoomRealImage}
-                  />
-                ) : hasRealShots && activeReal ? (
-                  <MagicLoupe
-                    src={activeReal.url}
-                    alt={activeReal.caption}
-                    onClickFullscreen={() => onZoomRealImage(activeReal)}
-                  />
-                ) : (
-                  <div className="h-[360px] w-full max-w-4xl sm:h-[430px]">
-                    <ThunkableVisual
-                      id={activeShot}
-                      highlight={!isResultSlide}
-                      onZoom={onZoomScreenshot}
-                      paletteId={state.palette}
-                    />
+            return (
+              <div
+                className={
+                  hasSidePicker
+                    ? 'grid flex-1 items-start gap-4 lg:grid-cols-[1.52fr_0.98fr]'
+                    : 'flex flex-1 flex-col gap-3'
+                }
+              >
+                <div className="flex flex-col gap-2.5">
+                  {/* Clear workshop reminder so kids perform the steps in x.thunkable.com */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#E4F1FF] px-4 py-2 text-[#12294A] shadow-sm ring-1 ring-[#9CC8F5]">
+                    <p className="text-xs font-bold leading-snug sm:text-sm">
+                      <span className="font-black text-[#1A56B0]">Где делать: </span>
+                      открой сайт-мастерскую{' '}
+                      <a
+                        href="https://x.thunkable.com/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="font-black text-[#2F80ED] underline decoration-2 underline-offset-2 hover:text-[#1A56B0]"
+                      >
+                        x.thunkable.com
+                      </a>{' '}
+                      и повтори эти же действия там в своём проекте! Здесь — подсказка и пример.
+                    </p>
+                  </div>
+
+                  {/* Kid-friendly 7yo explanation of what this step does & what blocks mean */}
+                  {activeInfoNote && (
+                    <div className="flex items-start gap-2.5 rounded-2xl bg-[#FFF8E3] px-4 py-2.5 text-[#12294A] shadow-sm ring-1 ring-[#F5B324]/70">
+                      <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-[#D9900B]" />
+                      <p className="text-sm font-bold leading-snug sm:text-base">
+                        <span className="font-black text-[#8A5326]">Простыми словами: </span>
+                        {activeInfoNote}
+                      </p>
+                    </div>
+                  )}
+
+                  {/* Clean, noise-free screenshot stage so every Thunkable detail is huge & crisp */}
+                  <div className="relative flex flex-col items-center justify-center gap-3 rounded-3xl bg-white p-2.5 shadow-[0_12px_34px_rgba(18,41,74,0.1)] ring-1 ring-[#CFE6FF] sm:p-3.5">
+                    {activeRename ? (
+                      <RenameDemo
+                        url={activeRename.url}
+                        objectName={activeRename.objectName}
+                        caption={activeRename.caption}
+                        selectBox={activeRename.selectBox}
+                        inputBox={activeRename.inputBox}
+                        reducedMotion={state.settings.motion}
+                        maxHeightClass="max-h-[54vh]"
+                        onClickFullscreen={() =>
+                          onZoomRealImage({
+                            url: activeRename.url,
+                            label: activeRename.shortTitle,
+                            caption: activeRename.caption,
+                          })
+                        }
+                      />
+                    ) : house.dragDemo ? (
+                      <DragDropDemo
+                        leftUrl={house.dragDemo.leftUrl}
+                        rightUrl={house.dragDemo.rightUrl}
+                        leftTitle={house.dragDemo.leftTitle}
+                        rightTitle={house.dragDemo.rightTitle}
+                        reducedMotion={state.settings.motion}
+                        onZoomImage={onZoomRealImage}
+                      />
+                    ) : hasRealShots && activeReal ? (
+                      <MagicLoupe
+                        src={activeReal.url}
+                        alt={activeReal.caption}
+                        maxHeightClass={
+                          activeReal.resultPreview
+                            ? 'max-h-[42vh] lg:max-h-[46vh]'
+                            : hasSidePicker
+                              ? 'max-h-[52vh] lg:max-h-[58vh]'
+                              : 'max-h-[56vh] lg:max-h-[62vh]'
+                        }
+                        onClickFullscreen={() => onZoomRealImage(activeReal)}
+                      />
+                    ) : (
+                      <div className="h-[360px] w-full max-w-5xl sm:h-[440px]">
+                        <ThunkableVisual
+                          id={activeShot}
+                          highlight={!isResultSlide}
+                          onZoom={onZoomScreenshot}
+                          paletteId={state.palette}
+                        />
+                      </div>
+                    )}
+
+                    {/* "Вот так должно получиться!" assembled blocks example (e.g., House 2 Step 6) */}
+                    {activeReal?.resultPreview && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          onZoomRealImage({
+                            url: activeReal.resultPreview!.url,
+                            label: activeReal.resultPreview!.label,
+                            caption: 'Проверь: жёлтый блок, внутри зелёный, в нём голубой «random item of list» и список «a», «b»!',
+                          })
+                        }
+                        className="group flex w-full flex-col items-center gap-2 rounded-2xl bg-[#EAF7EE] p-3 text-center ring-2 ring-[#34A853] transition-colors hover:bg-[#DCF3E3] cursor-pointer sm:flex-row sm:justify-center sm:gap-4"
+                      >
+                        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2E7D5B] px-3 py-1.5 font-display text-xs font-black text-white shadow-sm sm:text-sm">
+                          <Check className="h-4 w-4" />
+                          <span>{activeReal.resultPreview.label}</span>
+                        </span>
+                        <img
+                          src={activeReal.resultPreview.url}
+                          alt={activeReal.resultPreview.label}
+                          referrerPolicy="no-referrer"
+                          className="max-h-[86px] w-auto max-w-full rounded-xl border border-white bg-white object-contain shadow-sm transition-transform group-hover:scale-[1.02] sm:max-h-[104px]"
+                        />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {/* Optional clean side picker column (Grandma BGs / Button BGs / Greeting templates) */}
+                {hasSidePicker && (
+                  <div className="flex flex-col gap-3">
+                    {activeReal?.showGrandmaBackgrounds && (
+                      <div className="rounded-3xl bg-white p-4 shadow-md ring-1 ring-[#F5B324]">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <h2 className="font-display text-base font-black text-[#12294A]">
+                            Фоны для открытки
+                          </h2>
+                          {onShuffleGrandmaBgs && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playPop();
+                                onShuffleGrandmaBgs();
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF3D6] px-3 py-1.5 text-xs font-black text-[#8A5326] ring-1 ring-[#F5B324] hover:bg-[#FFE9B0] cursor-pointer"
+                            >
+                              <Shuffle className="h-3.5 w-3.5" />
+                              <span>Другие фоны</span>
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                          {getGrandmaBackgroundsForState(state).map((bg) => (
+                            <div
+                              key={bg.id}
+                              className="flex items-center justify-between gap-2 rounded-2xl bg-[#F2F8FF] p-2 ring-1 ring-[#CFE6FF]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onZoomRealImage({
+                                    url: bg.url,
+                                    label: `Фон для открытки: ${bg.title}`,
+                                    caption: 'Скачай картинку и загрузи в Screen1 → Background → Image → Upload files!',
+                                  })
+                                }
+                                className="flex min-w-0 items-center gap-2.5 text-left cursor-pointer"
+                              >
+                                <img
+                                  src={bg.url}
+                                  alt={bg.title}
+                                  className="h-12 w-10 shrink-0 rounded-xl border-2 border-white object-cover shadow"
+                                />
+                                <span className="line-clamp-2 font-display text-xs font-black text-[#12294A]">
+                                  {bg.title}
+                                </span>
+                              </button>
+                              <a
+                                href={bg.url}
+                                download={bg.filename}
+                                onClick={() => soundEngine.playPop()}
+                                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-[#2F80ED] px-3 text-xs font-black text-white shadow-sm hover:bg-[#1E6ED9]"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                <span>Скачать</span>
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {activeReal?.showButtonBackgrounds && (
+                      <div className="rounded-3xl bg-white p-4 shadow-md ring-1 ring-[#CFE6FF]">
+                        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                          <h2 className="font-display text-base font-black text-[#12294A]">
+                            Фоны для кнопки (или цвет Fill)
+                          </h2>
+                          {onShuffleButtonBgs && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                soundEngine.playPop();
+                                onShuffleButtonBgs();
+                              }}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#FFF3D6] px-3 py-1.5 text-xs font-black text-[#8A5326] ring-1 ring-[#F5B324] hover:bg-[#FFE9B0] cursor-pointer"
+                            >
+                              <Shuffle className="h-3.5 w-3.5" />
+                              <span>Другие фоны</span>
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
+                          {getButtonBackgroundsForState(state, 4).map((bg) => (
+                            <div
+                              key={bg.id}
+                              className="flex items-center justify-between gap-2 rounded-2xl bg-[#F2F8FF] p-2 ring-1 ring-[#CFE6FF]"
+                            >
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  onZoomRealImage({
+                                    url: bg.url,
+                                    label: `Фон для кнопки: ${bg.title}`,
+                                    caption: 'Скачай картинку и загрузи в Button1 → Background → Image → Upload files!',
+                                  })
+                                }
+                                className="flex min-w-0 items-center gap-2.5 text-left cursor-pointer"
+                              >
+                                <img
+                                  src={bg.url}
+                                  alt={bg.title}
+                                  className="h-12 w-16 shrink-0 rounded-xl border-2 border-white object-cover shadow"
+                                />
+                                <span className="line-clamp-2 font-display text-xs font-black text-[#12294A]">
+                                  {bg.title}
+                                </span>
+                              </button>
+                              <a
+                                href={bg.url}
+                                download={bg.filename}
+                                onClick={() => soundEngine.playPop()}
+                                className="inline-flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-[#2F80ED] px-3 text-xs font-black text-white shadow-sm hover:bg-[#1E6ED9]"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                <span>Скачать</span>
+                              </a>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {(hasRealShots ? Boolean(activeReal?.showGreetingBuilder) : Boolean(house.showGreetingBuilder)) && (
+                      <div className="rounded-3xl bg-white p-4 shadow-md ring-1 ring-[#CFE6FF]">
+                        <h2 className="mb-2.5 font-display text-base font-black text-[#12294A]">
+                          5 поздравлений для блоков:
+                        </h2>
+
+                        <div className="mb-3 flex flex-col gap-2">
+                          <input
+                            type="text"
+                            value={customGreeting}
+                            onChange={(e) => setCustomGreeting(e.target.value)}
+                            placeholder="Напиши своё поздравление..."
+                            className="min-h-[42px] w-full rounded-xl border border-[#9CC8F5] bg-[#FFFDF9] px-3 text-sm font-bold text-[#12294A] placeholder:text-[#6B86A8] focus:border-[#2F80ED] focus:outline-none"
+                          />
+                          <button
+                            type="button"
+                            disabled={!customGreeting.trim()}
+                            onClick={() => handleCopyLocal(customGreeting.trim(), 'Своё поздравление')}
+                            className={`inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl px-4 font-display text-xs font-black transition-colors disabled:opacity-45 cursor-pointer ${
+                              copiedText === customGreeting.trim() && customGreeting.trim().length > 0
+                                ? 'bg-[#34A853] text-white'
+                                : 'bg-[#F5B324] text-[#12294A]'
+                            }`}
+                          >
+                            {copiedText === customGreeting.trim() && customGreeting.trim().length > 0 ? (
+                              <Check className="h-4 w-4" />
+                            ) : (
+                              <Copy className="h-4 w-4" />
+                            )}
+                            <span>
+                              {copiedText === customGreeting.trim() && customGreeting.trim().length > 0
+                                ? 'Скопировано!'
+                                : 'Скопировать своё'}
+                            </span>
+                          </button>
+                        </div>
+
+                        <div className="flex flex-col gap-2">
+                          {(house.greetingTemplates ?? VERBATIM_GREETINGS).map((text, idx) => {
+                            const isCopied = copiedText === text;
+                            return (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between gap-2 rounded-xl bg-[#F2F8FF] px-3 py-2 ring-1 ring-[#CFE6FF]"
+                              >
+                                <span className="text-xs font-bold leading-snug text-[#12294A]">
+                                  {idx + 1}. {text}
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleCopyLocal(text, `Поздравление ${idx + 1}`)}
+                                  className={`inline-flex min-h-[34px] shrink-0 items-center gap-1 rounded-lg px-2.5 text-xs font-black transition-colors cursor-pointer ${
+                                    isCopied
+                                      ? 'bg-[#34A853] text-white'
+                                      : 'bg-white text-[#1B3A6B] ring-1 ring-[#9CC8F5] hover:bg-[#DCEEFF]'
+                                  }`}
+                                >
+                                  {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                                  <span>{isCopied ? 'Ок!' : 'Копир.'}</span>
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
-
-              {/* Subtle bottom snowflake corners */}
-              <div className="mt-1.5 flex items-center justify-between px-4 text-[11px] font-bold text-[#CFE6FF]/80" aria-hidden="true">
-                <span className="inline-flex items-center gap-1">
-                  <Snowflake className="h-3.5 w-3.5" />
-                  <span>Дисплей KIBERONE</span>
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span>
-                    {house.dragDemo && stepIdx === 0
-                      ? `Перетаскивание · Шаг 1 из ${totalSlides}`
-                      : `Шаг ${stepIdx + 1} из ${totalSlides}`}
-                  </span>
-                  <Snowflake className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </div>
-          )}
-
-          {/* Friendly concept explanation note (Blocks vs Design, Lists, Random choice) */}
-          {mode === 'task' && !isIntroVisible && activeReal?.infoNote && (
-            <div className="flex items-start gap-3 rounded-2xl bg-[#FFF6DF] px-5 py-3.5 text-[#12294A] shadow-sm ring-2 ring-[#F5B324]">
-              <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-[#D9900B]" />
-              <p className="text-sm font-bold leading-snug sm:text-base">{activeReal.infoNote}</p>
-            </div>
-          )}
-
-          {/* Downloadable festive Button backgrounds on Anya's button styling steps */}
-          {mode === 'task' && !isIntroVisible && activeReal?.showButtonBackgrounds && (
-            <div className="rounded-3xl bg-[#FFFDF9] p-4 shadow-md ring-2 ring-[#9CC8F5] sm:p-5">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-black text-[#12294A] sm:text-xl">
-                  Фоны для кнопки «Button1» (можешь скачать или просто покрасить во вкладке Fill!)
-                </h2>
-                <span className="rounded-full bg-[#EAF4FF] px-3 py-1 text-xs font-black text-[#1B3A6B]">
-                  Нажми «Скачать» → загрузи через Image → Upload files
-                </span>
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {BUTTON_BACKGROUNDS.map((bg) => (
-                  <div
-                    key={bg.id}
-                    className="flex items-center justify-between gap-3 rounded-2xl bg-[#F2F8FF] p-2.5 ring-1 ring-[#CFE6FF]"
-                  >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        onZoomRealImage({
-                          url: bg.url,
-                          label: `Фон для кнопки: ${bg.title}`,
-                          caption: 'Скачай картинку и загрузи в Button1 → Background → Image → Upload files!',
-                        })
-                      }
-                      className="flex items-center gap-2.5 text-left cursor-pointer"
-                    >
-                      <img
-                        src={bg.url}
-                        alt={bg.title}
-                        className="h-14 w-20 shrink-0 rounded-xl border-2 border-white object-cover shadow"
-                      />
-                      <span className="font-display text-sm font-black text-[#12294A]">
-                        {bg.title}
-                      </span>
-                    </button>
-                    <a
-                      href={bg.url}
-                      download={bg.filename}
-                      onClick={() => soundEngine.playPop()}
-                      className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-[#2F80ED] px-3.5 text-xs font-black text-white shadow-sm hover:bg-[#1E6ED9]"
-                    >
-                      <Download className="h-3.5 w-3.5" />
-                      <span>Скачать</span>
-                    </a>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Custom greeting builder + ready-made templates — shown ONLY on text-entry steps! */}
-          {mode === 'task' &&
-            !isIntroVisible &&
-            (hasRealShots ? Boolean(activeReal?.showGreetingBuilder) : Boolean(house.showGreetingBuilder)) && (
-            <div className="rounded-3xl bg-[#FFFDF9] p-4 shadow-md ring-2 ring-[#9CC8F5] sm:p-5">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <h2 className="font-display text-lg font-black text-[#12294A] sm:text-xl">
-                  Придумай своё поздравление или скопируй готовое!
-                </h2>
-                <span className="rounded-full bg-[#EAF4FF] px-3 py-1 text-xs font-black text-[#1B3A6B]">
-                  Нажми «Скопировать» → правая кнопка мыши в блоке → «Вставить»
-                </span>
-              </div>
-
-              <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-                <input
-                  type="text"
-                  value={customGreeting}
-                  onChange={(e) => setCustomGreeting(e.target.value)}
-                  placeholder="Напиши своё новогоднее пожелание..."
-                  className="min-h-[48px] flex-1 rounded-2xl border-2 border-[#9CC8F5] bg-white px-4 text-sm font-bold text-[#12294A] placeholder:text-[#6B86A8] focus:border-[#2F80ED] focus:outline-none sm:text-base"
-                />
-                <button
-                  type="button"
-                  disabled={!customGreeting.trim()}
-                  onClick={() => handleCopyLocal(customGreeting.trim(), 'Своё поздравление')}
-                  className={`inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-2xl px-5 font-display text-sm font-black transition-colors disabled:opacity-45 cursor-pointer sm:text-base ${
-                    copiedText === customGreeting.trim() && customGreeting.trim().length > 0
-                      ? 'bg-[#34A853] text-white'
-                      : 'bg-[#F5B324] text-[#12294A] shadow-[0_4px_0_#B57D0C]'
-                  }`}
-                >
-                  {copiedText === customGreeting.trim() && customGreeting.trim().length > 0 ? (
-                    <Check className="h-4 w-4" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )}
-                  <span>
-                    {copiedText === customGreeting.trim() && customGreeting.trim().length > 0
-                      ? 'Скопировано!'
-                      : 'Скопировать своё'}
-                  </span>
-                </button>
-              </div>
-
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {(house.greetingTemplates ?? VERBATIM_GREETINGS).map((text, idx) => {
-                  const isCopied = copiedText === text;
-                  return (
-                    <div
-                      key={idx}
-                      className="flex items-center justify-between gap-3 rounded-2xl bg-[#F2F8FF] px-4 py-2.5 ring-1 ring-[#CFE6FF]"
-                    >
-                      <span className="text-sm font-bold leading-snug text-[#12294A]">{text}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyLocal(text, `Поздравление ${idx + 1}`)}
-                        className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-black transition-colors cursor-pointer ${
-                          isCopied
-                            ? 'bg-[#34A853] text-white'
-                            : 'bg-white text-[#1B3A6B] ring-1 ring-[#9CC8F5] hover:bg-[#DCEEFF]'
-                        }`}
-                      >
-                        {isCopied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                        <span>{isCopied ? 'Скопировано!' : 'Скопировать'}</span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Copy chips bar (for steps without greeting builder or real screenshots) */}
           {mode === 'task' && !isIntroVisible && !hasRealShots && !house.showGreetingBuilder && house.copySnippets.length > 0 && (
@@ -904,85 +1094,6 @@ export const TaskModal: React.FC<TaskModalProps> = ({
             </div>
           )}
 
-          {/* BOTTOM MENTOR BAR: Bear Cutout + BIG Short Tip + Giant Navigation Buttons */}
-          {mode !== 'delivery' && !isIntroVisible && (
-            <div className="flex flex-col items-stretch justify-between gap-3 rounded-3xl bg-[#12294A] p-3.5 text-[#FFF9F2] shadow-xl lg:flex-row lg:items-center lg:px-5">
-              {/* Bear Mentor */}
-              <div className="flex items-center gap-3">
-                <img
-                  src={BEAR_CUTOUT}
-                  alt="Мишка-наставник"
-                  referrerPolicy="no-referrer"
-                  className="bear-sticker h-16 w-auto shrink-0 object-contain sm:h-20"
-                />
-                <div>
-                  <div className="flex items-center gap-1.5 text-xs font-black text-[#F5B324]">
-                    <Sparkles className="h-3.5 w-3.5" />
-                    <span>{hintText ? `Подсказка ${hintLevel}/3` : 'Мишка подсказывает:'}</span>
-                  </div>
-                  <p className="font-display text-base font-extrabold leading-snug text-[#FFF9F2] sm:text-xl">
-                    {mode === 'quiz'
-                      ? house.id === 3
-                        ? 'Поиграем! Соедини блоки как конструктор и проверь кнопку на телефончике!'
-                        : house.id === 4
-                          ? 'Поиграем! Выбери 3 тёплых поздравления для бабушки и внуков — можно добавить и своё!'
-                          : house.id === 5
-                            ? 'Поиграем! Выбери краски открытки, фон для кнопки (цвет Fill или картинку Image) и наклейку!'
-                            : house.id === 6
-                              ? 'Нажми на кнопку на открытке 3 раза и проверь, как меняются поздравления!'
-                              : hintText ?? house.bearSpeech
-                      : hintText ??
-                        activeRename?.caption ??
-                        activeReal?.caption ??
-                        (isResultSlide ? house.resultCaption : house.bearSpeech)}
-                  </p>
-                </div>
-              </div>
-
-              {/* Giant Simple Buttons */}
-              <div className="flex flex-wrap items-center justify-end gap-2.5">
-                {mode === 'task' && stepIdx > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
-                    className="inline-flex min-h-[54px] items-center gap-2 rounded-2xl bg-[#1B3A6B] px-5 font-display text-base font-black text-[#FFF9F2] ring-1 ring-[#9CC8F5]/40 cursor-pointer"
-                  >
-                    <ArrowLeft className="h-5 w-5" />
-                    <span>Назад</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={onNeedHint}
-                  className="inline-flex min-h-[54px] items-center gap-2 rounded-2xl bg-[#F5B324] px-5 font-display text-base font-black text-[#12294A] shadow-[0_4px_0_#B57D0C] cursor-pointer"
-                >
-                  <HelpCircle className="h-5 w-5" />
-                  <span>Помощь</span>
-                </button>
-
-                {mode === 'task' && !isLastSlide ? (
-                  <button
-                    type="button"
-                    onClick={() => setStepIdx((i) => Math.min(totalSlides - 1, i + 1))}
-                    className="inline-flex min-h-[54px] items-center gap-2 rounded-2xl bg-[#2F80ED] px-7 font-display text-lg font-black text-white shadow-[0_4px_0_#1A56B0] transition-transform hover:-translate-y-0.5 cursor-pointer"
-                  >
-                    <span>Дальше</span>
-                    <ArrowRight className="h-5 w-5" />
-                  </button>
-                ) : mode === 'task' ? (
-                  <button
-                    type="button"
-                    onClick={onStartQuiz}
-                    className="inline-flex min-h-[54px] items-center gap-2 rounded-2xl bg-[#34A853] px-8 font-display text-lg font-black text-white shadow-[0_4px_0_#1E7535] transition-transform hover:-translate-y-0.5 cursor-pointer"
-                  >
-                    <Check className="h-6 w-6" />
-                    <span>Я сделал(а)!</span>
-                  </button>
-                ) : null}
-              </div>
-            </div>
-          )}
         </div>
       </main>
     </div>

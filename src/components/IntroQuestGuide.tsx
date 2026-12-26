@@ -353,7 +353,7 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
                 Видео с мишкой{greetingName}
               </h2>
               <p className="mt-1.5 font-display text-sm font-bold text-[#FFE9A6] sm:text-base">
-                4 короткие сцены · со звуком
+                4 короткие части · со звуком
               </p>
 
               <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -448,15 +448,15 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
           <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-[#0B172A]/95 px-4 py-3 sm:px-6">
             <div className="flex items-center gap-3">
               <span className="font-display text-base font-black text-[#F5B324] sm:text-lg">
-                Сцена {sceneIdx + 1} из {SCENES.length}
+                {scene.title}
               </span>
-              <span className="hidden text-sm font-bold text-[#CFE6FF] sm:inline">
-                {scene.label}
+              <span className="hidden text-xs font-bold text-[#CFE6FF] sm:inline">
+                ({sceneIdx + 1} из {SCENES.length})
               </span>
             </div>
 
             {/* Scene Tabs */}
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Сцены видео">
+            <div className="flex items-center gap-1.5" role="tablist" aria-label="Части видео">
               {SCENES.map((s, idx) => {
                 const active = idx === sceneIdx;
                 const passed = idx < sceneIdx || (videoFinished && idx === sceneIdx);
@@ -619,7 +619,7 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
 
               {/* Video Transport & 4-Segment Progress Bar */}
               <div className="flex flex-col gap-2.5 rounded-2xl bg-[#0F203B] px-4 py-3 ring-1 ring-white/10">
-                <div className="flex items-center gap-1.5" aria-label="Прогресс по 4 сценам">
+                <div className="flex items-center gap-1.5" aria-label="Прогресс видео">
                   {SCENES.map((s, idx) => {
                     const fillPct =
                       idx < sceneIdx || (videoFinished && idx === sceneIdx)
@@ -635,8 +635,8 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
                           soundEngine.playPop();
                           goToScene(idx, true);
                         }}
-                        title={`Сцена ${idx + 1}: ${s.label}`}
-                        aria-label={`Перейти к сцене ${idx + 1}: ${s.label}`}
+                        title={s.title}
+                        aria-label={`Перейти к: ${s.title}`}
                         className="group relative h-3 flex-1 overflow-hidden rounded-full bg-white/15 py-0.5 cursor-pointer"
                       >
                         <span
@@ -732,7 +732,7 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
               className={`relative flex flex-col justify-between gap-4 overflow-hidden rounded-[24px] bg-gradient-to-b from-[#163056] via-[#102342] to-[#0B172B] p-4 text-[#FFF9F2] shadow-[0_20px_48px_rgba(0,0,0,0.4)] ring-1 ring-[#F5B324]/35 sm:p-5 lg:overflow-y-auto ${
                 reducedMotion ? '' : 'anim-scene-enter'
               }`}
-              aria-label="Интерактивная карточка к сцене"
+              aria-label="Интерактивная карточка шага"
             >
               {/* Soft warm top ambient glow */}
               <div
@@ -741,16 +741,12 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
               />
 
               <div className="relative z-10 flex flex-1 flex-col">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-[11px] font-black uppercase tracking-wider text-[#F5B324]">
-                    Сцена {sceneIdx + 1} · {scene.label}
-                  </span>
-                  <Sparkles className="h-4 w-4 text-[#F5B324]" />
+                <div className="flex items-start justify-between gap-2">
+                  <h3 className="font-display text-xl font-black leading-tight text-[#FFF9F2] sm:text-2xl">
+                    {scene.title}
+                  </h3>
+                  <Sparkles className="mt-1 h-4 w-4 shrink-0 text-[#F5B324]" />
                 </div>
-
-                <h3 className="mt-1 font-display text-xl font-black leading-tight text-[#FFF9F2] sm:text-2xl">
-                  {scene.title}
-                </h3>
                 <p className="mt-0.5 text-xs font-bold text-[#CFE6FF] sm:text-[13px]">
                   {scene.hint}
                 </p>
@@ -852,20 +848,25 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
                         ))}
                       </div>
                     ) : (
-                      <div className="anim-block-snap flex flex-col gap-2.5">
+                      <div className="anim-block-snap flex flex-col gap-3">
+                        {testedWish && (
+                          <div className="anim-block-snap rounded-2xl bg-gradient-to-b from-[#FFFDF9] to-[#FFF3D6] px-4 py-3.5 text-center shadow-[0_10px_28px_rgba(245,179,36,0.32)] ring-3 ring-[#F5B324]">
+                            <div className="mb-1 text-[11px] font-black uppercase tracking-wider text-[#B57D0C]">
+                              На экране открытки:
+                            </div>
+                            <p className="font-display text-base font-black leading-snug text-[#12294A] sm:text-lg">
+                              «{testedWish}»
+                            </p>
+                          </div>
+                        )}
                         <button
                           type="button"
                           onClick={handleTestProgram}
-                          className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E23B3B] px-4 font-display text-sm font-black text-white shadow-[0_4px_0_#9E2121] active:translate-y-0.5 cursor-pointer"
+                          className="inline-flex min-h-[54px] w-full items-center justify-center gap-2 rounded-2xl bg-[#E23B3B] px-4 font-display text-base font-black text-white shadow-[0_5px_0_#9E2121] transition-transform hover:-translate-y-0.5 active:translate-y-0.5 cursor-pointer"
                         >
-                          <Sparkles className="h-4 w-4" />
-                          <span>Запустить код!</span>
+                          <Sparkles className="h-5 w-5" />
+                          <span>{testedWish ? 'Запустить ещё раз!' : 'Запустить код!'}</span>
                         </button>
-                        {testedWish && (
-                          <div className="anim-block-snap rounded-2xl bg-[#FFF9F2] px-3.5 py-3 text-center font-display text-xs font-black leading-snug text-[#12294A] shadow ring-2 ring-[#F5B324]">
-                            {testedWish}
-                          </div>
-                        )}
                       </div>
                     )}
                   </div>
@@ -954,7 +955,7 @@ export const IntroQuestGuide: React.FC<IntroQuestGuideProps> = ({
                     className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-2xl bg-[#2F80ED] px-4 font-display text-sm font-black text-white shadow-[0_4px_0_#1A56B0] hover:bg-[#256DD1] cursor-pointer"
                   >
                     <span>
-                      Сцена {sceneIdx + 2}: {SCENES[sceneIdx + 1].label}
+                      Дальше: {SCENES[sceneIdx + 1].label}
                     </span>
                     <ArrowRight className="h-4 w-4" />
                   </button>
